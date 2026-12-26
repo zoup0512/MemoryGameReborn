@@ -1,0 +1,125 @@
+.duel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+  --duel-primary: #087caf;
+  --duel-danger: #bd3045;
+}
+
+.duel-note {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.duel-total {
+  font-size: 22px;
+  color: var(--ink);
+}
+
+.duel-code,
+.duel-input {
+  padding: 12px 8px;
+  border-radius: 8px;
+  color: var(--ink);
+  font: 16px ui-monospace, monospace;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.duel-code {
+  text-align: center;
+  background: #edf5fb;
+}
+
+.duel-input {
+  border: 1px solid #abbfcf;
+  outline-color: var(--duel-primary);
+}
+
+.duel-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  align-self: center;
+  width: min(100%, max(200px, 48vh));
+}
+
+.duel-cell,
+.duel-cell:disabled {
+  background: #e1eaf2;
+  color: var(--ink);
+  opacity: 1;
+  font-size: 20px;
+  font-weight: 700;
+  border-radius: 8px;
+  min-height: 44px;
+  aspect-ratio: 1;
+}
+
+.duel-cell.hit { background: var(--duel-primary); color: white; }
+.duel-cell.miss { background: var(--duel-danger); color: white; }
+.duel-cell.missed { background: #596579; color: white; }
+.duel .wrong { color: var(--duel-danger); }
+
+.duel-word {
+  text-align: center;
+  font-size: 30px;
+  margin: 10px 0;
+}
+
+.duel-circle {
+  align-self: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  margin-bottom: 20px;
+}
+
+.duel-answers,
+.duel-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.duel-answers > button,
+.duel-tab {
+  flex: 1;
+  min-height: 48px;
+}
+
+.duel-tab {
+  color: var(--muted);
+  font-size: 14px;
+  border-radius: 12px;
+}
+
+.duel-tab[aria-pressed=true] {
+  color: var(--duel-primary);
+  background: #edf5fb;
+  font-weight: 600;
+}
+
+.duel-rows {
+  max-height: min(33vh, 340px);
+  overflow-y: auto;
+}
+
+.duel-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 36px 1fr auto;
+  min-height: 44px;
+  text-align: left;
+  color: var(--ink);
+}
+
+.duel-row span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.duel-row b:first-child { color: var(--muted); }
+.duel-row:nth-child(-n+3) b:first-child { color: var(--duel-primary); }

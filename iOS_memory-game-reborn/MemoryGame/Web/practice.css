@@ -1,0 +1,181 @@
+.drill {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.drill strong {
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.drill .btn:not(.primary):enabled {
+  background: #e9f4fb;
+}
+
+.drill-hint, .drill-feedback {
+  min-height: 2.9em;
+  display: grid;
+  place-items: center;
+  white-space: pre-line;
+}
+
+.drill-progress {
+  color: #087caf;
+  font-weight: 600;
+}
+
+.drill-feedback.error {
+  color: #c83b40;
+}
+
+.drill-actions, .drill-options {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.drill-actions > :last-child:nth-child(odd),
+.drill-options > :only-child {
+  grid-column: 1 / -1;
+}
+
+.drill-options.arrows {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.drill-options.arrows > :not(:only-child) {
+  font-size: 24px;
+  padding: 0;
+}
+
+.drill-grid, .drill-laser {
+  display: grid;
+  width: min(100%, 44dvh);
+  justify-self: center;
+  aspect-ratio: 1;
+  grid-template-columns: repeat(var(--size, 4), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--size, 4), minmax(0, 1fr));
+  position: relative;
+  touch-action: manipulation;
+}
+
+.drill-grid {
+  gap: 4px;
+}
+
+.drill .drill-cell {
+  border-radius: 8px;
+  background: #c7e8ff;
+  font-size: 21px;
+  color: white;
+}
+
+.drill-cell.hit { background: #087caf; }
+.drill-cell.missed { background: #65768a; }
+.drill-cell.miss { background: #d14343; }
+
+.drill-switch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  height: min(28dvh, 196px);
+  border-radius: 12px;
+  background-color: #e9f5fb;
+  touch-action: none;
+}
+
+/* Keep six planes visible in the shorter practice panel. */
+.drill-switch .spatial-plane {
+  width: 160%;
+  height: 160%;
+  transform: scale(.625);
+  transform-origin: top left;
+}
+
+.drill-card {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  background: white;
+  padding: 12px;
+  width: 136px;
+  border-radius: 10px;
+}
+
+.drill-card strong {
+  font-size: 28px;
+}
+
+.drill-dot {
+  border-radius: 50%;
+  width: 64px;
+  height: 64px;
+}
+
+.drill-setting {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.drill-setting select {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #cfdde6;
+  border-radius: 8px;
+  background-color: #f5f9fc;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.drill-schulte {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  padding-top: 36px;
+  box-sizing: content-box;
+}
+
+.drill-laser canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.drill-laser .drill-mirror, .drill-block {
+  margin: 4%;
+  border-radius: 10%;
+  background: #e9f2f8;
+  opacity: 1;
+}
+
+.drill-laser .drill-block {
+  background: #65768a;
+}
+
+.drill:has(.drill-laser) {
+  gap: 5px;
+  font-size: 14px;
+}
+
+.drill:has(.drill-laser) .drill-feedback {
+  min-height: 1.5em;
+}
+
+.drill-laser {
+  width: min(100%, max(230px, 100dvh - 425px - var(--top) - var(--bottom)));
+}
+
+.drill:has(.drill-laser) + .modal-actions {
+  margin-top: 4px;
+}

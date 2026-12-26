@@ -1,0 +1,160 @@
+.workout-page {
+  --workout-blue: #00abf5;
+  --workout-empty: #dcf6fc;
+  width: 100%;
+  max-width: 560px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 0 12px 22px;
+  color: #414141;
+  background: white;
+  font-size: 14px;
+}
+
+.workout-page h2, .workout-page h3, .workout-page p {
+  margin: 0;
+  font-weight: 400;
+}
+
+.workout-page h2 { font-size: 20px; }
+.workout-page h3 { font-size: 18px; }
+.workout-page p { line-height: 1.5; }
+
+.workout-title, .workout-points {
+  display: flex;
+  align-items: center;
+}
+
+.workout-title { justify-content: space-between; }
+
+.workout-info {
+  width: 48px;
+  height: 48px;
+  background: url("media/info.webp") center / 24px no-repeat;
+}
+
+.workout-help p {
+  margin: 4px 0 18px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.workout-summary, .workout-comparison, .workout-role { color: #27526a; }
+
+.workout-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+
+.workout-game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px;
+  background: #e5f6fe;
+  border-bottom: 4px solid;
+  font-size: 14px;
+}
+
+.workout-game:not(:disabled):active { background: #d0eefa; }
+.workout-game:disabled { opacity: 1; }
+.workout-role { align-self: flex-start; font-size: 12px; }
+
+.workout-game img, .workout-check {
+  height: 62px;
+  width: 100%;
+  object-fit: contain;
+}
+
+.workout-check {
+  background: #009688;
+  -webkit-mask: url("media/ic_ok.svg") center / 38px no-repeat;
+  mask: url("media/ic_ok.svg") center / 38px no-repeat;
+}
+
+.workout-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 8px 0 18px;
+  text-align: center;
+  color: #969da1;
+  font-size: 12px;
+}
+
+.workout-week .active, .workout-rank, .workout-points strong { color: var(--workout-blue); }
+.workout-week span { display: block; font-size: 18px; }
+.workout-week img { display: block; width: 72%; max-width: 32px; margin: 4px auto 0; }
+
+.workout-points { font-size: 18px; gap: 8px; }
+.workout-points small { font-size: 12px; color: #71787b; }
+
+.workout-progress {
+  height: 12px;
+  margin: 8px 0 4px;
+  background: repeating-linear-gradient(to right, var(--workout-empty) 0 1%, transparent 1% 2%);
+}
+
+.workout-progress div { height: 100%; background: var(--workout-blue); }
+.workout-rank { font-size: 12px; }
+
+.workout-report {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--workout-empty);
+}
+
+.workout-period { display: flex; }
+
+.workout-filter {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  gap: 10px;
+  padding: 4px;
+}
+
+.workout-filter::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border: 2px solid #939b9e;
+  border-radius: 50%;
+}
+
+.workout-filter[aria-pressed="true"]::before {
+  background: var(--workout-blue);
+  box-shadow: inset 0 0 0 3px white;
+  border-color: var(--workout-blue);
+}
+
+.workout-radar {
+  display: grid;
+  max-width: 464px;
+  margin: 0 auto 10px;
+  grid-template-columns: 28% 44% 28%;
+  grid-template-areas:
+    ". memory ."
+    "imagination plot attention"
+    "flexibility plot speed"
+    ". problem .";
+  grid-template-rows: auto 1fr 1fr auto;
+  align-items: center;
+  text-align: center;
+  font-size: 12px;
+  row-gap: 6px;
+}
+
+.workout-radar canvas { width: 100%; grid-area: plot; }
+.workout-radar strong { display: block; }
+.workout-radar div:nth-of-type(1) { grid-area: memory; }
+.workout-radar div:nth-of-type(2) { grid-area: attention; }
+.workout-radar div:nth-of-type(3) { grid-area: speed; }
+.workout-radar div:nth-of-type(4) { grid-area: problem; }
+.workout-radar div:nth-of-type(5) { grid-area: flexibility; }
+.workout-radar div:nth-of-type(6) { grid-area: imagination; }
+.workout-comparison { white-space: pre-line; }
+.workout-explanation { padding-top: 8px; font-size: 12px; }

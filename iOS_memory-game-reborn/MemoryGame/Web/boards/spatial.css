@@ -1,0 +1,198 @@
+.spatial {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  container-type: size;
+}
+
+.spatial img, .spatial canvas {
+  pointer-events: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.spatial-grid {
+  position: relative;
+  display: grid;
+  place-items: center;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  width: min(98cqw, 98cqh);
+  aspect-ratio: var(--columns) / var(--rows);
+}
+
+.spatial-grid > * {
+  width: 91%;
+  height: 91%;
+}
+
+.spatial-grid > canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.spatial .spatial-cell {
+  background: #fff;
+  border: 1px solid #d9d9d9;
+}
+
+.spatial button:active:enabled {
+  opacity: 0.76;
+}
+
+.spatial button:disabled {
+  opacity: 1;
+}
+
+.spatial-plane img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: auto;
+}
+
+.spatial-plane-answer {
+  position: relative;
+  padding: 12px;
+  font-size: 18px;
+  background: #fffffff0;
+  color: #222;
+}
+
+.spatial-chain-score {
+  position: absolute;
+  top: 2%;
+  right: 5%;
+  color: #03a9f4;
+  font-size: clamp(18px, 4cqh, 30px);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.spatial-stack {
+  position: absolute;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  top: 3%;
+  width: calc(100% - 70px);
+  height: 20%;
+}
+
+.spatial-stack > div {
+  flex: 1;
+  border-radius: 0.9cqh;
+}
+
+.spatial-question {
+  position: absolute;
+  top: 27%;
+  transform: translateY(-50%);
+  font-size: clamp(14px, 4cqh, 18px);
+  color: #000;
+}
+
+.spatial-projection {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: min(35cqw, 32cqh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+.spatial-projection > div {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 2px 2px 4px #0008;
+}
+
+.spatial-projection > img {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+}
+
+.spatial-symmetry {
+  background: linear-gradient(to right, #dcdcdc 50%, transparent 50%);
+}
+
+.spatial-square {
+  background: #555;
+}
+
+.spatial-dot {
+  background: #666;
+  border-radius: 50%;
+  width: 27%;
+  height: 27%;
+}
+
+.spatial .spatial-missed {
+  background: #b3e5fc;
+  border: 2px dashed #03a9f4;
+}
+
+.spatial-laser .spatial-grid {
+  position: absolute;
+  top: 40%;
+  transform: translateY(-50%);
+}
+
+.spatial-tray {
+  display: flex;
+  position: absolute;
+  top: 90%;
+  transform: translateY(-50%);
+}
+
+.spatial-tray button {
+  flex: 1;
+  aspect-ratio: 1;
+  margin-inline: min(0.6cqw, 0.6cqh);
+}
+
+.spatial .spatial-lit {
+  background: #f2f8fc;
+  border-color: #e6edf1;
+}
+
+.spatial-emitter {
+  z-index: 1;
+}
+
+.spatial-block {
+  background: linear-gradient(45deg, #b8b8b8 50%, #a0a0a0 50%);
+}
+
+.spatial-mirror {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(45deg, #92d5f3 50%, #03a9f4 50%);
+  clip-path: polygon(10% 10%, 20% 10%, 90% 80%, 90% 90%, 80% 90%, 10% 20%);
+  pointer-events: none;
+}
+
+.spatial-reverse {
+  transform: scaleX(-1);
+}
+
+.spatial-laser [aria-pressed="true"] {
+  border-color: #03a9f4;
+  background: #e5f6fe;
+}
+
+.spatial-laser .spatial-dragging {
+  position: relative;
+  z-index: 2;
+  overflow: visible;
+}
