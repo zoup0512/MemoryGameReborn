@@ -1,20 +1,22 @@
 package com.cube.memorygames.games;
 
-/** Shared success/skip progression boundary for the finite online Schulte board. */
+/** The board ends after 48 targets. Only a network round has a shared deadline. */
 final class Game23RoundProgress {
     static final int TARGET_COUNT = 48;
-    private boolean waitingForDeadline;
+    private boolean finished;
 
-    void advance(boolean online, int resolvedTarget, Runnable nextTarget, Runnable waitForDeadline) {
-        if (waitingForDeadline) return;
-        if (online && resolvedTarget >= TARGET_COUNT) {
-            waitingForDeadline = true;
-            waitForDeadline.run();
-        } else {
+    void advance(boolean online, int resolvedTarget, Runnable nextTarget,
+                 Runnable waitForDeadline, Runnable finishLocalBoard) {
+        if (finished) return;
+        if (resolvedTarget < TARGET_COUNT) {
             nextTarget.run();
+            return;
         }
+        finished = true;
+        if (online) waitForDeadline.run();
+        else finishLocalBoard.run();
     }
 
-    boolean isWaitingForDeadline() { return waitingForDeadline; }
-    void reset() { waitingForDeadline = false; }
+    boolean isFinished() { return finished; }
+    void reset() { finished = false; }
 }

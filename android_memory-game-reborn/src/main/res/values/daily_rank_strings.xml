@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="daily_rank_title">Daily top 20 · %1$s</string>
+    <string name="daily_rank_total">Total</string>
+    <string name="daily_rank_memory">Memory</string>
+    <string name="daily_rank_schulte">Schulte</string>
+    <string name="daily_rank_colors">Colors</string>
+    <string name="daily_rank_mine">Your first score · %1$d / %2$d</string>
+    <string name="daily_rank_unplayed">Finish today’s first game to join the leaderboard.</string>
+    <string name="daily_rank_empty">No scores yet today.</string>
+    <string name="daily_rank_pending">First score saved locally. Open the board again today to sync.</string>
+    <string name="daily_rank_unavailable">Daily rankings are unavailable on this server.</string>
+    <string name="daily_rank_invalid">Check the date and start a new daily game.</string>
+    <string name="daily_rank_identity_error">Check your account in Online, then try again.</string>
+    <string name="daily_rank_busy">Finish your online match or leave the room first.</string>
+</resources>

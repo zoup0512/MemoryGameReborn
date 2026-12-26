@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game23_training">舒尔特专项练习</string>
+    <string name="game23_size">棋盘大小</string>
+    <string name="game23_order">点击顺序</string>
+    <string name="game23_help">自由练习，按棋盘大小和点击顺序分别记录最佳用时。</string>
+    <string name="game23_target">找到 %1$d</string>
+    <string name="game23_progress">已找到 %1$d / %2$d  ·  误点 %3$d 次</string>
+    <string name="game23_summary">用时 %1$.2f 秒  ·  误点 %2$d 次\n个人最佳 %3$.2f 秒</string>
+    <string name="game23_complete">全部找到了！</string>
+    <string name="game23_new_board">换盘再来</string>
+    <string name="game23_change">更换练习</string>
+    <string name="game23_wait">已完成，等待本轮结束</string>
+    <string-array name="game23_orders">
+        <item>从小到大</item>
+        <item>从大到小</item>
+        <item>奇偶交替（奇数升序，偶数降序）</item>
+    </string-array>
+</resources>

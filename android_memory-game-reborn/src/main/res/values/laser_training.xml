@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="laser_training">Laser puzzles</string>
+    <string name="laser_title">Laser · %1$d/%2$d</string>
+    <string name="laser_rules">Light every ring. Tap an empty tile to place a mirror. Tap again to turn it, then once more to remove it.</string>
+    <string name="laser_progress">Mirrors %1$d/%2$d   ·   Lit %3$d/%4$d   ·   Moves %5$d</string>
+    <string name="laser_record">Optimal %1$d   ·   Best %2$s</string>
+    <string name="laser_limit">All mirrors in use. Turn or remove a mirror.</string>
+    <string name="laser_blocked">An × marks where a beam stops.</string>
+    <string name="laser_solved">All targets lit!</string>
+    <string name="laser_perfect">All targets lit in the fewest moves!</string>
+    <string name="laser_previous">Previous</string>
+    <string name="laser_next">Next</string>
+    <string name="laser_reset">Reset</string>
+    <string name="laser_replay">Trace rays</string>
+    <string name="laser_cell">Row %1$d, column %2$d, %3$s</string>
+    <string name="laser_empty">empty</string>
+    <string name="laser_up">rising mirror</string>
+    <string name="laser_down">falling mirror</string>
+</resources>

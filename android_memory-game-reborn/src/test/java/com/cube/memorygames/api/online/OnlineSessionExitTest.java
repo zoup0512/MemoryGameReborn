@@ -117,6 +117,66 @@ public class OnlineSessionExitTest {
         field.setAccessible(true); field.set(target, value);
     }
 
+    @Test public void practiceReplayKeepsTierAndModeEvenWithLegacyFrames() throws Exception {
+        Fixture f = new Fixture();
+        f.start();
+        f.receive("match_end", "{\"matchId\":\"old\",\"result\":\"W\",\"balance\":500}");
+        assertEquals(OnlineSession.MODE_PRACTICE, f.listener.ends.get(0).mode);
+        assertFalse(f.session.isPracticeMode());
+        assertEquals("BRONZE", f.session.getOpponent().tier);
+        assertTrue(f.session.sendBotMatchRequest(f.session.getOpponent().tier));
+        assertFalse(f.session.sendBotMatchRequest("GOLD"));
+        f.session.startMatchmaking();
+        assertEquals(0, f.runtime.count("match_join"));
+        assertEquals(2, f.runtime.count("bot_match_request"));
+        String replay = f.runtime.frames.get(f.runtime.frames.size() - 1);
+        assertEquals("BRONZE", OnlineMessages.payloadOf(replay, OnlineMessages.BotMatchRequest.class).difficulty);
+        f.receive("match_found", "{\"matchId\":\"new\",\"mode\":\"PRACTICE\","
+                + "\"opponent\":{\"isBot\":true,\"tier\":\"BRONZE\"}}");
+        assertTrue(f.session.isPracticeMode());
+        assertFalse(f.session.isPracticePending());
+        assertEquals("new", f.session.getMatchId());
+        assertEquals(500, f.session.getOnlineCoins());
+    }
+
+    @Test public void cancelledOrTimedOutPracticeReplayCanRetryAndIgnoreLatePairing() throws Exception {
+        for (boolean cancel : new boolean[]{true, false}) {
+            Fixture f = new Fixture();
+            f.start();
+            f.end();
+            assertTrue(f.session.sendBotMatchRequest("SILVER"));
+            if (cancel) f.session.cancelMatchmaking();
+            f.runtime.advance(3500L);
+            f.receive("match_found", "{\"matchId\":\"late\",\"mode\":\"PRACTICE\"}");
+            assertFalse(f.session.hasNonPartyFlow());
+            assertFalse(f.session.isInMatch());
+            assertEquals("BRONZE", f.session.getOpponent().tier);
+            assertTrue(f.session.sendBotMatchRequest("GOLD"));
+            f.receive("match_found", "{\"matchId\":\"retry\",\"mode\":\"PRACTICE\","
+                    + "\"opponent\":{\"isBot\":true}}");
+            assertEquals("GOLD", f.session.getOpponent().tier);
+            assertEquals(0, f.runtime.count("match_join"));
+        }
+    }
+
+    @Test public void crossedPracticeAndRankedRepliesCannotChangeTheRequestedMode() throws Exception {
+        Fixture f = new Fixture();
+        f.start();
+        f.end();
+        assertTrue(f.session.sendBotMatchRequest("SILVER"));
+        f.receive("match_found", "{\"matchId\":\"stale-ranked\",\"mode\":\"RANKED\"}");
+        assertTrue(f.session.isPracticePending());
+        assertFalse(f.session.isInMatch());
+        f.session.cancelMatchmaking();
+        f.session.startMatchmaking();
+        f.receive("match_found", "{\"matchId\":\"stale-practice\",\"mode\":\"PRACTICE\"}");
+        assertEquals(OnlineSession.STATE_QUEUE, f.session.getState());
+        assertFalse(f.session.isInMatch());
+        f.receive("match_found", "{\"matchId\":\"ranked\",\"mode\":\"RANKED\"}");
+        f.receive("match_found", "{\"matchId\":\"stale-practice\",\"mode\":\"PRACTICE\"}");
+        assertEquals("ranked", f.session.getMatchId());
+    }
+
     @Test public void resignAckReleasesSeatButLaterTerminalStillSettlesExactlyOnce() throws Exception {
         Fixture f = new Fixture(); f.start(); f.session.resign();
         assertEquals(1, f.runtime.count("resign"));
@@ -345,5 +405,50 @@ public class OnlineSessionExitTest {
         assertEquals(1, count[0]);
         assertEquals(480, f.profile.balance);
         assertTrue(f.session.hasNonPartyFlow());
+    }
+
+    @Test public void dailyScoresRequireSupportedIdleConnectionAndMatchingOwner() throws Exception {
+        Fixture f = new Fixture();
+        String day = "2026-12-26";
+        String rid = "daily-score";
+        OnlineMessages.DailyScores score = new OnlineMessages.DailyScores();
+        score.memory = 60;
+        score.schulte = 81;
+        score.colors = 90;
+        f.profile.dailyRanking = true;
+        assertFalse(f.session.sendDaily(7, day, score, rid));
+        f.start();
+        f.end();
+        f.profile.dailyRanking = false;
+        assertFalse(f.session.sendDaily(7, day, score, rid));
+        f.profile.dailyRanking = true;
+        assertFalse(f.session.sendDaily(8, day, score, rid));
+        assertTrue(f.session.sendDaily(7, day, score, rid));
+        assertEquals(1, f.runtime.count("daily_submit"));
+        String frame = f.runtime.frames.get(f.runtime.frames.size() - 1);
+        com.google.gson.JsonObject payload = OnlineMessages.payloadOf(frame, com.google.gson.JsonObject.class);
+        assertEquals(day, payload.get("day").getAsString());
+        assertEquals(60, payload.get("memory").getAsInt());
+        assertEquals(81, payload.get("schulte").getAsInt());
+        assertEquals(90, payload.get("colors").getAsInt());
+        assertEquals(4, payload.entrySet().size());
+        assertTrue(frame.contains("\"rid\":\"daily-score\""));
+        assertTrue(f.session.sendDaily(7, day, null, "daily-query"));
+        assertEquals(1, f.runtime.count("daily_ranking"));
+        assertFalse(f.session.hasNonPartyFlow());
+        assertSame(f.listener, f.session.getMatchListener());
+    }
+
+    @Test public void lateDailyErrorDoesNotCancelNewQueue() throws Exception {
+        Fixture f = new Fixture();
+        f.start();
+        f.end();
+        f.session.startMatchmaking();
+        Method dispatch = OnlineSession.class.getDeclaredMethod("handleMessage", String.class);
+        dispatch.setAccessible(true);
+        dispatch.invoke(f.session, "{\"v\":1,\"t\":\"error\",\"rid\":\"daily-old\",\"d\":{\"code\":429}}");
+        assertEquals(OnlineSession.STATE_QUEUE, f.session.getState());
+        f.receive("error", "{\"code\":409}");
+        assertEquals(OnlineSession.STATE_IDLE, f.session.getState());
     }
 }

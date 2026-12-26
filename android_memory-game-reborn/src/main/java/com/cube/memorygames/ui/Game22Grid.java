@@ -42,6 +42,7 @@ public class Game22Grid extends View implements GameGrid {
     private Paint laserPaintCenter;
     private Path laserPath1;
     private Path laserPath2;
+    private boolean showStopMarker;
     private float laserSize;
     private List<CellType> mirrors;
     private Figure movingMirror;
@@ -385,6 +386,10 @@ public class Game22Grid extends View implements GameGrid {
         invalidate();
     }
 
+    public void setShowStopMarker(boolean show) {
+        this.showStopMarker = show;
+    }
+
     public void setCells(List<List<CellType>> cells, List<CellType> mirrors, Point start, Point end) {
         this.cells = cells;
         this.mirrors = mirrors;
@@ -705,6 +710,13 @@ figure2 = (Figure) ((List) this.cellFigure.get(point.x)).get(point.y);
                             break;
                     }
                     this.laserPath2.lineTo(middleX1, middleY1);
+                    if (this.showStopMarker && this.movingMirror == null && figure2.cell != CellType.END) {
+                        float radius = this.laserSize * 0.8f;
+                        this.laserPath2.moveTo(middleX1 - radius, middleY1 - radius);
+                        this.laserPath2.lineTo(middleX1 + radius, middleY1 + radius);
+                        this.laserPath2.moveTo(middleX1 - radius, middleY1 + radius);
+                        this.laserPath2.lineTo(middleX1 + radius, middleY1 - radius);
+                    }
                 }
                 this.laserPath1.lineTo(x1, y1);
             }

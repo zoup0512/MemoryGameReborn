@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal">
+
+    <TextView android:id="@+id/switch_score" style="@style/AppDialogBody"
+        android:gravity="center" android:textColor="@color/dialog_primary" />
+
+    <TextView android:id="@+id/switch_rule" style="@style/AppDialogTitle"
+        android:layout_marginTop="8dp" android:gravity="center"
+        android:accessibilityLiveRegion="polite" />
+
+    <FrameLayout android:id="@+id/switch_board" android:layout_width="match_parent"
+        android:layout_height="196dp" android:layout_marginTop="12dp"
+        android:background="@drawable/dialog_surface" android:clipToOutline="true">
+
+        <LinearLayout android:id="@+id/switch_colors" android:orientation="vertical"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:gravity="center_horizontal"
+            android:background="@drawable/dialog_surface" android:padding="12dp">
+
+            <TextView android:id="@+id/switch_word_label" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:gravity="center" android:minWidth="112dp"
+                android:textSize="28sp" android:textStyle="bold" />
+            <com.cube.memorygames.ui.Game16FigureView android:id="@+id/switch_dot"
+                android:layout_width="68dp" android:layout_height="68dp" android:layout_marginTop="6dp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <TextView android:id="@+id/switch_feedback" style="@style/AppDialogBody"
+        android:gravity="center" android:layout_marginTop="8dp"
+        android:accessibilityLiveRegion="polite" />
+
+    <LinearLayout android:id="@+id/switch_options" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal"
+        android:layout_marginTop="12dp" android:layoutDirection="ltr"
+        android:divider="@drawable/switch_gap" android:showDividers="middle" />
+
+    <Button android:id="@+id/switch_retry" style="@style/AppDialogPrimaryButton"
+        android:layout_marginTop="12dp" android:text="@string/replay" android:visibility="gone" />
+    <Button android:id="@+id/switch_back" style="@style/AppDialogTextButton"
+        android:text="@string/back" android:layout_marginTop="4dp" />
+</LinearLayout>

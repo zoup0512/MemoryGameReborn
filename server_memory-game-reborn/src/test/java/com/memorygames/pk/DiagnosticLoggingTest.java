@@ -148,7 +148,8 @@ class DiagnosticLoggingTest {
                 new com.memorygames.pk.admin.SessionStats(),
                 new com.memorygames.pk.admin.AdminMetrics(),
                 mock(com.memorygames.pk.user.AccountService.class),
-                mock(com.memorygames.pk.party.PartyManager.class));
+                mock(com.memorygames.pk.party.PartyManager.class),
+                mock(com.memorygames.pk.daily.DailyRankingService.class));
         WebSocketSession socket = socket();
         handler.afterConnectionEstablished(socket);
         @SuppressWarnings("unchecked")

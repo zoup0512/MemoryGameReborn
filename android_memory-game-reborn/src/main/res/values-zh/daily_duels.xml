@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="daily_duels_title">每日同题</string>
+    <string name="duel_day">%1$s · 北京时间零点更新</string>
+    <string name="duel_rules">记忆网格、舒尔特方格、颜色各 100 分。今日首次完成三项的成绩参与排名，之后可重复练习。</string>
+    <string name="duel_first">今日首局 · %1$d / 300</string>
+    <string name="duel_practice">再练一次</string>
+    <string name="duel_play">开始三项挑战</string>
+    <string name="duel_rankings">今日总榜与单项榜</string>
+    <string name="duel_join">输入好友挑战码</string>
+    <string name="duel_code_hint">粘贴好友发来的挑战码，完成相同的三道关卡，比一比谁的得分更高。</string>
+    <string name="duel_code">挑战码</string>
+    <string name="duel_check">查看挑战</string>
+    <string name="duel_invalid">请检查挑战码和挑战日期</string>
+    <string name="duel_friend">%1$s · 好友成绩 %2$d / 300</string>
+    <string name="duel_memory_rules">用 1.8 秒记住 5 个蓝格。蓝格消失后，点出你记住的 5 个位置，每点对一个得 20 分。</string>
+    <string name="duel_memorize">记住 5 个蓝格的位置</string>
+    <string name="duel_recall">点出刚才的 5 个蓝格</string>
+    <string name="duel_memory_result">记忆网格 %1$d 分 · 记对 %2$d / 5 格</string>
+    <string name="duel_to_schulte">下一项 · 舒尔特方格</string>
+    <string name="duel_numbers_rules">在 20 秒内从 1 点到 16，每个数字 5 分。全部点完后，剩余时间每满一秒加 1 分。</string>
+    <string name="duel_numbers_clock">寻找 %1$d · 剩余 %2$d 秒</string>
+    <string name="duel_numbers_result">舒尔特方格 %1$d 分 · 找到 %2$d / 16 个</string>
+    <string name="duel_colors_rules">文字含义与圆点颜色相同吗？忽略字体颜色。15 秒内完成 10 题，每答对一题得 10 分。</string>
+    <string name="duel_yes">相同</string>
+    <string name="duel_no">不同</string>
+    <string name="duel_colors_clock">第 %1$d / 10 题 · 剩余 %2$d 秒</string>
+    <string name="duel_official">今日首局成绩</string>
+    <string name="duel_practice_result">练习成绩</string>
+    <string name="duel_total">%1$d / 300 分</string>
+    <string name="duel_details">记忆 %1$d · 舒尔特 %2$d · 颜色 %3$d</string>
+    <string name="duel_ahead">好友 %1$d 分 · 你领先 %2$d 分</string>
+    <string name="duel_behind">好友 %1$d 分 · 你落后 %2$d 分</string>
+    <string name="duel_tie">双方同获 %1$d 分，打成平手</string>
+    <string name="duel_copy">复制挑战码</string>
+    <string name="duel_cell">第 %1$d 行，第 %2$d 列</string>
+</resources>

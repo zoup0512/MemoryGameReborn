@@ -1,18 +1,22 @@
 package com.cube.memorygames.games;
 
+import android.app.Dialog;
 import android.os.Handler;
+import android.os.SystemClock;
 import android.view.View;
 import android.widget.RelativeLayout.LayoutParams;
-import com.cube.memorygames.MemoryApplicationModel;
+import com.cube.memorygames.Games;
+import com.cube.memorygames.SoundUtils;
 import com.cube.memorygames.api.local.LocalDataManager;
-import com.cube.memorygames.api.local.model.LocalGameSession;
 import com.cube.memorygames.logic.GameFlowState;
 import com.cube.memorygames.logic.GameFlowStateTimer;
 import com.cube.memorygames.logic.GameProgression3;
 import com.cube.memorygames.logic.GameRandom;
+import com.cube.memorygames.ui.DialogUi;
 import com.cube.memorygames.ui.ElementGame14;
 import com.cube.memorygames.ui.Game23Grid;
 import com.cube.memorygames.ui.Game23Colors;
+import com.cube.memorygames.ui.TrophyDialog;
 import com.memory.brain.training.games.R;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -20,32 +24,27 @@ import java.util.Comparator;
 import java.util.List;
 
 public class Game23TableActivity extends Game1MemoryGridActivity {
+    private static final long BOARD_TIME_MS = 50_000L;
     private List<ElementGame14> elements;
     private final Game23RoundProgress roundProgress = new Game23RoundProgress();
-    private long gameTime;
+    private long gameTime = BOARD_TIME_MS;
     private long startedTime;
-    private Handler timerHandler = new Handler();
-    private Runnable timerRunnable = new Runnable() {
+    private boolean frozen;
+    private boolean inBackground;
+    private int mistakes;
+    private Dialog completionDialog;
+    private final Handler timerHandler = new Handler();
+    private final Runnable timerRunnable = new Runnable() {
         public void run() {
-            long currentPausedDuration = 0;
-            if (Game23TableActivity.this.pausedTime != 0) {
-                currentPausedDuration = System.currentTimeMillis() - Game23TableActivity.this.pausedTime;
-            }
-            final long time = ((Game23TableActivity.this.gameTime - (System.currentTimeMillis() - Game23TableActivity.this.startedTime)) + Game23TableActivity.this.pausedDuration) + currentPausedDuration;
+            if (startedTime == 0 || isFinishing() || isDestroyed()) return;
+            long time = remainingMs();
             if (time > 0) {
-                Game23TableActivity.this.runOnUiThread(new Runnable() {
-                    public void run() {
-                        Game23TableActivity.this.updateTimerText(time);
-                    }
-                });
-                Game23TableActivity.this.timerHandler.postDelayed(this, 50);
+                progressBar.setProgress((int) (time / 10));
+                timerHandler.postDelayed(this, Math.min(50L, time));
                 return;
             }
-            Game23TableActivity.this.startedTime = 0;
-            Game23TableActivity.this.progressBar.setVisibility(4);
-            if (!Game23TableActivity.this.isFinishing()) {
-                Game23TableActivity.this.showTimeout(true);
-            }
+            stopClock();
+            showTimeout(true);
         }
     };
 
@@ -70,39 +69,50 @@ public class Game23TableActivity extends Game1MemoryGridActivity {
 
     protected void createProgression() {
         this.progression = new GameProgression3();
+        // The base activity recreates a new board without restoring its pause dialog.
+        pausedTime = 0;
     }
 
-    private void updateTimerText(long time) {
-        this.progressBar.setProgress((int) (time / 10));
+    private long remainingMs() {
+        return Math.max(0L, gameTime - (SystemClock.elapsedRealtime() - startedTime));
     }
 
-    private void killTimer() {
-        this.timerHandler.removeCallbacks(this.timerRunnable);
+    @Override protected void showPause() {
+        if (isOnlineGame || startedTime == 0) return;
+        gameTime = remainingMs();
+        timerHandler.removeCallbacks(timerRunnable);
+        startedTime = 0;
+        frozen = true;
     }
 
-    public void onBackPressed() {
-        if (this.isOnlineGame) {
-            showOnlineBackPressDialog();
-        } else {
-            confirmBackPress();
-        }
+    @Override protected void hidePause() {
+        if (!frozen || inBackground || pausedTime != 0) return;
+        frozen = false;
+        startedTime = SystemClock.elapsedRealtime();
+        timerHandler.post(timerRunnable);
     }
 
-    private void confirmBackPress() {
-        killTimer();
-        int currentLevel = this.progression.getLevelNumber();
-        if (currentLevel > this.gameSession.endLevel) {
-            this.gameSession.endLevel = currentLevel;
-        }
-        saveGameSession();
+    @Override protected void onPause() {
+        inBackground = true;
+        showPause();
+        super.onPause();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        inBackground = false;
+        hidePause();
+    }
+
+    @Override public void onBackPressed() {
+        if (!isOnlineGame) stopClock();
         super.onBackPressed();
     }
 
-
-
-    protected void onDestroy() {
+    @Override protected void onDestroy() {
+        timerHandler.removeCallbacks(timerRunnable);
+        if (completionDialog != null) completionDialog.dismiss();
         super.onDestroy();
-        killTimer();
     }
 
     protected void startLevel() {
@@ -121,7 +131,7 @@ public class Game23TableActivity extends Game1MemoryGridActivity {
         // navigation bar (device finding 2026-10-11).
         this.gridContainer.post(new Runnable() {
             public void run() {
-                if (Game23TableActivity.this.grid != game23Grid || game23Grid.getParent() != null) {
+                if (isFinishing() || isDestroyed() || grid != game23Grid || game23Grid.getParent() != null) {
                     return;
                 }
                 int w = Game23TableActivity.this.gridContainer.getWidth();
@@ -133,23 +143,19 @@ public class Game23TableActivity extends Game1MemoryGridActivity {
         });
         if (!isPartyWaiting() && this.startedTime <= 0) {
             this.progressBar.setVisibility(0);
-            this.startedTime = System.currentTimeMillis();
-            if (this.progression.getLevelNumber() == 1) {
-                if (this.isOnlineGame) {
-                    this.gameTime = com.cube.memorygames.api.online.OnlineSession.get().roundDurationMs(this, 45000L);
-                    this.progressBar.setMax((int) (this.gameTime / 10));
-                } else {
-                    this.gameTime = 50000;
-                    this.progressBar.setMax(5000);
-                }
+            if (isOnlineGame) {
+                gameTime = com.cube.memorygames.api.online.OnlineSession.get().roundDurationMs(this, 45000L);
             }
-            this.timerHandler.postDelayed(this.timerRunnable, 0);
+            progressBar.setMax((int) ((isOnlineGame ? gameTime : BOARD_TIME_MS) / 10));
+            startedTime = SystemClock.elapsedRealtime();
+            if (inBackground && !isOnlineGame) showPause();
+            else timerHandler.post(timerRunnable);
         }
         this.stateTimer.start();
     }
 
     @Override protected void onPartyClockStart() {
-        this.startedTime = System.currentTimeMillis();
+        this.startedTime = SystemClock.elapsedRealtime();
         this.gameTime = com.cube.memorygames.api.online.PartySession.get().remaining();
         this.progressBar.setVisibility(0);
         this.progressBar.setMax((int) (gameTime / 10));
@@ -157,11 +163,16 @@ public class Game23TableActivity extends Game1MemoryGridActivity {
     }
 
     protected void exitFromPauseClicked() {
-        retryFromPauseClicked();
+        stopClock();
     }
 
     protected void retryFromPauseClicked() {
+        stopClock();
+    }
+
+    private void stopClock() {
         this.progressBar.setVisibility(4);
+        this.frozen = false;
         this.startedTime = 0;
         this.timerHandler.removeCallbacks(this.timerRunnable);
     }
@@ -209,14 +220,83 @@ public class Game23TableActivity extends Game1MemoryGridActivity {
 
     @Override
     protected void startNextLevel() {
+        if (isChallenge) {
+            super.startNextLevel();
+            return;
+        }
         // Success and the base failure/skip callback both arrive here. Keep both
         // round timers alive: an early round_complete would shorten the AI window.
         roundProgress.advance(this.isOnlineGame, this.progression.getLevelNumber(),
-                () -> super.startNextLevel(), () -> this.grid.disableAllCells());
+                () -> super.startNextLevel(), this::waitForDeadline, this::finishLocalBoard);
+    }
+
+    private void waitForDeadline() {
+        grid.disableAllCells();
+        timerView.setVisibility(View.GONE);
+        textLevelReady.setText(R.string.game23_wait);
+        timerContainer.setVisibility(View.VISIBLE);
+    }
+
+    private void finishLocalBoard() {
+        stopClock();
+        grid.disableAllCells();
+        panelPause.setVisibility(View.INVISIBLE);
+        // Sprint history stores the next target, and awards trophies for endLevel - 1.
+        int completed = Game23RoundProgress.TARGET_COUNT;
+        gameSession.endLevel = isWorkout ? completed : completed + 1;
+        super.saveGameSession();
+        String recordKey = isWorkout ? "workout" : "sprint";
+        String summary = Game23Training.resultSummary(this, recordKey, BOARD_TIME_MS - gameTime, mistakes);
+        SoundUtils.playSound(this, SoundUtils.SOUND.WIN);
+        Integer cup = isWorkout ? null : getNewCup(gameInfo, completed, maxLevel);
+        if (cup != null) {
+            maxLevel = completed;
+            completionDialog = new TrophyDialog(this, Games.get().getTrophyImages(gameInfo).get(cup),
+                    Games.get().getTrophyStrings().get(cup), d -> showCompletion(summary))
+                    .setAchievementLevel(completed);
+            completionDialog.show();
+        } else {
+            showCompletion(summary);
+        }
+    }
+
+    @Override protected void saveGameSession() {
+        // A completed board is already persisted before its replay action becomes available.
+        if (!roundProgress.isFinished()) super.saveGameSession();
+    }
+
+    private void showCompletion(String summary) {
+        if (isFinishing() || isDestroyed()) return;
+        completionDialog = DialogUi.builder(this)
+                .setTitle(R.string.game23_complete)
+                .setMessage(summary)
+                .setPositiveButton(R.string.game23_new_board, (dialog, which) -> {
+                    panelPause.setVisibility(View.VISIBLE);
+                    retryGame();
+                })
+                .setNegativeButton(R.string.dialog_result_menu, (dialog, which) -> openMainMenu())
+                .setOnCancelListener(dialog -> openMainMenu())
+                .create();
+        completionDialog.setCanceledOnTouchOutside(false);
+        completionDialog.show();
+    }
+
+    private boolean canAnswer() {
+        if (roundProgress.isFinished() || startedTime == 0) return false;
+        // Input can reach the UI thread between the deadline and the final timer tick.
+        if (!isOnlineGame && remainingMs() == 0) {
+            stopClock();
+            showTimeout(true);
+            return false;
+        }
+        return true;
     }
 
     public void onSuccessCellClicked(int lastAddedCellClicked) {
-        if (roundProgress.isWaitingForDeadline()) return;
+        if (!canAnswer()) return;
+        if (!isOnlineGame && progression.getLevelNumber() == Game23RoundProgress.TARGET_COUNT) {
+            gameTime = remainingMs();
+        }
         giveStars();
         this.userScore += getLevelScore(this.progression.getLevelNumber());
         updateOnlineScore();
@@ -241,45 +321,21 @@ public class Game23TableActivity extends Game1MemoryGridActivity {
     }
 
     public void onFailCellClicked() {
-        if (roundProgress.isWaitingForDeadline()) return;
+        if (!canAnswer()) return;
         if (!this.isOnlineGame) {
-            this.progressBar.setVisibility(4);
-            this.gameTime = (this.gameTime - (System.currentTimeMillis() - this.startedTime)) + this.pausedDuration;
-            this.startedTime = 0;
-            this.pausedDuration = 0;
-            this.timerHandler.removeCallbacks(this.timerRunnable);
+            mistakes++;
+            gameTime = remainingMs();
+            stopClock();
         }
         super.onFailCellClicked();
     }
 
     public void retryGame() {
-        this.roundProgress.reset();
+        stopClock();
         this.elements = generateElements();
-        this.buyStarsClickedCountCount = 0;
-        this.videoWatchedCount = 0;
-        this.pausedDuration = 0;
-        this.pausedTime = 0;
-        this.pausedCount = 0;
-        enablePausePanel();
-        this.life1.setVisibility(0);
-        this.life2.setVisibility(0);
-        int currentLevel = this.progression.getLevelNumber();
-        if (currentLevel > this.gameSession.endLevel) {
-            this.gameSession.endLevel = currentLevel;
-        }
-        saveGameSession();
-        String game = this.gameSession.game;
-        this.gameSession = new LocalGameSession();
-        this.gameSession.moneyEarned = 0;
-        this.gameSession.moneyPaid = 0;
-        this.gameSession.startLevel = 1;
-        this.gameSession.endLevel = 1;
-        this.gameSession.game = game;
-        this.progression.startGame();
-        if (this.grid != null) {
-            this.gridContainer.removeView((View) this.grid);
-        }
-        this.timerContainer.setVisibility(8);
-        startLevel();
+        gameTime = BOARD_TIME_MS;
+        mistakes = 0;
+        super.retryGame();
+        roundProgress.reset();
     }
 }

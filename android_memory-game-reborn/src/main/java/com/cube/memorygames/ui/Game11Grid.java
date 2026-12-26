@@ -96,6 +96,10 @@ public class Game11Grid extends FrameLayout implements GameGrid {
         }
     }
 
+    public void revealAnswer() {
+        successHighlight(correctExp ? correct : incorrect);
+    }
+
     private void failHighlight(ImageView view) {
         view.setBackgroundResource(R.drawable.background_game11_wrong);
         if (view == this.correct) {

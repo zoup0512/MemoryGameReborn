@@ -22,7 +22,7 @@ import android.widget.TextView;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import com.cube.memorygames.api.local.model.LocalGameStats;
-import com.cube.memorygames.api.local.model.LocalUser;
+import com.cube.memorygames.api.local.LocalDataManager;
 import com.cube.memorygames.model.CategoryInfo;
 import com.cube.memorygames.model.GameInfo;
 import com.memory.brain.training.games.R;
@@ -131,18 +131,22 @@ public class GameListAdapter extends Adapter<GameListAdapter.GameHolder> {
                 maxScore = stat.maxLevel;
             }
         }
-        holder.maxLevel.setText(maxScore + "");
+        if ("22".equals(gameInfo.getId())) maxScore = Math.min(48, maxScore);
+        holder.maxLevel.setText(String.valueOf(maxScore));
         Picasso.with(holder.itemView.getContext()).load(gameInfo.getGameImageRes()).into(holder.image);
-        LocalUser localUser = this.application.getLocalDataManager().getLocalUser();
-        String buyGameId = "game" + (Integer.parseInt(gameInfo.getId()) + 1);
-        if (!gameInfo.hasLock() || localUser.parseUnlockedContent().contains(buyGameId) || localUser.vip || localUser.gamesUnlocked) {
+        LocalDataManager data = this.application.getLocalDataManager();
+        if (data.canPlaySprint(gameInfo)) {
             holder.lockContainer.setVisibility(8);
             holder.starsToUnlock.setText("");
             holder.name.setTextColor(-16777216);
             holder.level.setTextColor(-16777216);
             holder.star.setVisibility(8);
-            holder.maxLevel.setVisibility(0);
-            holder.level.setText(R.string.level_number_prefix);
+            boolean freeToday = gameInfo.hasLock() && gameInfo.equals(data.getDailyFreeGame());
+            holder.maxLevel.setVisibility(freeToday ? View.GONE : View.VISIBLE);
+            holder.level.setText(freeToday ? R.string.coins_free_today : R.string.level_number_prefix);
+            if (freeToday) {
+                holder.level.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.dialog_primary));
+            }
         } else {
             holder.lockContainer.setVisibility(0);
             holder.name.setTextColor(-1);

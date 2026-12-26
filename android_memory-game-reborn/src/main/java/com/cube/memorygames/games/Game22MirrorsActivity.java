@@ -318,6 +318,7 @@ public class Game22MirrorsActivity extends Game1MemoryGridActivity {
     protected void startLevel() {
         displayLevelNumber();
         Game22Grid game22Grid = new Game22Grid(this);
+        game22Grid.setShowStopMarker(!this.isOnlineGame);
         setGameParams(game22Grid, getMirrorsCount(this.progression.getLevelNumber()), getGridSize(this.progression.getLevelNumber()));
         game22Grid.setGridEventsListener(this);
         game22Grid.hideChallengeCells();

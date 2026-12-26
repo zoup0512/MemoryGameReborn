@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_clockwise">Clockwise %1$d°</string>
+    <string name="review_counterclockwise">Counterclockwise %1$d°</string>
+    <string name="review_path_step">Step %1$d · You tapped %2$d</string>
+    <string name="review_equation_result">The result is %1$d</string>
+</resources>

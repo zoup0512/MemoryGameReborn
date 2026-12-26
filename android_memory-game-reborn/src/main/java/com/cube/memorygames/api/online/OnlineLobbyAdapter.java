@@ -26,6 +26,7 @@ import com.memory.brain.training.games.R;
 /** Three independent play-mode pages beneath the main menu's shared header. */
 public class OnlineLobbyAdapter extends RecyclerView.Adapter<OnlineLobbyAdapter.LobbyHolder> {
 
+    private static final String PREF_LAST_MODE = "lastOnlineLobbyMode";
     private static final String[] MODES = {OnlineSession.MODE_RANKED,
             OnlineSession.MODE_PRACTICE, OnlineSession.MODE_FRIEND};
     private static final int[] TAB_TITLES = {R.string.online_tab_ranked,
@@ -69,7 +70,8 @@ public class OnlineLobbyAdapter extends RecyclerView.Adapter<OnlineLobbyAdapter.
         @Override
         public void onMatchFound(OnlineMessages.MatchFound match) {
             dismissWaiting();
-            context.startActivity(new Intent(context, OnlineMatchActivity.class));
+            context.startActivity(new Intent(context, OnlineMatchActivity.class)
+                    .putExtra(OnlineMatchActivity.EXTRA_ACCEPTED_MATCH, match.matchId));
         }
 
         @Override
@@ -148,6 +150,13 @@ public class OnlineLobbyAdapter extends RecyclerView.Adapter<OnlineLobbyAdapter.
         OnlineSession.get().setProfileCallback(this.profileCallback);
     }
 
+
+    /** Sprint can recreate the menu on exit, including after a post-match solo practice. */
+    public static int lastPage(Context context) {
+        String mode = android.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(PREF_LAST_MODE, null);
+        return Math.max(0, java.util.Arrays.asList(MODES).indexOf(mode));
+    }
 
     /** Adapter state survives bottom-navigation detachment without relying on recycled views. */
     public int getSelectedPage() {
@@ -271,6 +280,8 @@ public class OnlineLobbyAdapter extends RecyclerView.Adapter<OnlineLobbyAdapter.
             @Override
             public void onPageSelected(int position) {
                 selectedPage = position;
+                android.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                        .edit().putString(PREF_LAST_MODE, MODES[position]).apply();
                 updatePageAccessibility(pages, position);
             }
         });

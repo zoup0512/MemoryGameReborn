@@ -29,7 +29,7 @@ public class Game15Grid extends View implements GameGrid {
     private boolean enableClick;
     private Bitmap figure;
     private int figureSize;
-    private GameType gameType;
+    private Side expectedSwipe;
     private GestureDetector gestureDetector;
     private GridEventsListener gridEventsListener;
     private PointF hintPosition;
@@ -47,8 +47,11 @@ public class Game15Grid extends View implements GameGrid {
     public enum GameType {
         TYPE_MOVING,
         TYPE_ORIENTATION;
-        
 
+        Side requiredSwipe(Side movement, Side heading, boolean reverse) {
+            Side target = this == TYPE_MOVING ? movement : heading;
+            return reverse ? target.opposite() : target;
+        }
 
         public static GameType randomGameType() {
             return (GameType) values()[GameRandom.nextInt(values().length)];
@@ -56,12 +59,26 @@ public class Game15Grid extends View implements GameGrid {
     }
 
     public enum Side {
-        LEFT,
-        RIGHT,
-        UP,
-        DOWN;
-        
+        LEFT("←"),
+        RIGHT("→"),
+        UP("↑"),
+        DOWN("↓");
 
+        public final String arrow;
+
+        Side(String arrow) {
+            this.arrow = arrow;
+        }
+
+        private Side opposite() {
+            switch (this) {
+                case LEFT: return RIGHT;
+                case RIGHT: return LEFT;
+                case UP: return DOWN;
+                case DOWN: return UP;
+                default: throw new AssertionError(this);
+            }
+        }
 
         public static Side randomSide() {
             return (Side) values()[GameRandom.nextInt(values().length)];
@@ -99,13 +116,7 @@ public class Game15Grid extends View implements GameGrid {
             public void onSwipe(Side side, MotionEvent e) {
                 Game15Grid.this.viewHandler.removeCallbacks(Game15Grid.this.updateView);
                 Game15Grid.this.stoppedTime = System.currentTimeMillis();
-                if (Game15Grid.this.gameType == GameType.TYPE_MOVING) {
-                    if (side == Game15Grid.this.movingSide) {
-                        Game15Grid.this.notifySuccessCellClicked(e);
-                    } else {
-                        Game15Grid.this.notifyFailCellClicked();
-                    }
-                } else if (side == Game15Grid.this.orientationSide) {
+                if (side == expectedSwipe) {
                     Game15Grid.this.notifySuccessCellClicked(e);
                 } else {
                     Game15Grid.this.notifyFailCellClicked();
@@ -115,8 +126,13 @@ public class Game15Grid extends View implements GameGrid {
     }
 
     public void setGameParams(GameType gameType, Side movingSide, Side orientationSide, Side movingClouds, boolean differentSpeed) {
+        setGameParams(gameType, movingSide, orientationSide, movingClouds, differentSpeed, false);
+    }
+
+    public void setGameParams(GameType gameType, Side movingSide, Side orientationSide, Side movingClouds,
+                              boolean differentSpeed, boolean reverse) {
         Bitmap bitmap;
-        this.gameType = gameType;
+        this.expectedSwipe = gameType.requiredSwipe(movingSide, orientationSide, reverse);
         this.movingSide = movingSide;
         this.orientationSide = orientationSide;
         this.movingClouds = movingClouds;
@@ -149,6 +165,7 @@ public class Game15Grid extends View implements GameGrid {
                 this.speeds.add(Integer.valueOf(DEFAULT_SPEED));
             }
         }
+        this.viewHandler.removeCallbacks(this.updateView);
         this.viewHandler.post(this.updateView);
         this.hintPosition = null;
         this.startedTime = System.currentTimeMillis();
@@ -286,8 +303,8 @@ public class Game15Grid extends View implements GameGrid {
         if ((i | i2) != 0) {
             return new ArrayList();
         }
-        int maxX = width - this.figureSize;
-        int maxY = height - this.figureSize;
+        int maxX = Math.max(1, width - this.figureSize);
+        int maxY = Math.max(1, height - this.figureSize);
         List<Pair<Integer, Integer>> coordinates = new ArrayList();
         int retryCount = 0;
         while (coordinates.size() < 6 && retryCount < 100) {
@@ -334,8 +351,8 @@ public class Game15Grid extends View implements GameGrid {
         if ((i | i2) != 0) {
             return new ArrayList();
         }
-        int maxX = width - this.cloudSize;
-        int maxY = height - this.cloudSize;
+        int maxX = Math.max(1, width - this.cloudSize);
+        int maxY = Math.max(1, height - this.cloudSize);
         List<Pair<Integer, Integer>> clouds = new ArrayList();
         int retryCount = 0;
         while (clouds.size() < 4 && retryCount < 100) {
@@ -363,8 +380,20 @@ public class Game15Grid extends View implements GameGrid {
         return clouds;
     }
 
+    public Side getExpectedSwipe() {
+        return expectedSwipe;
+    }
+
+    public String answerHint() {
+        return getContext().getString(R.string.switch_plane_hint, orientationSide.arrow,
+                movingSide.arrow, expectedSwipe.arrow);
+    }
+
     public boolean onTouchEvent(MotionEvent event) {
         if (this.enableClick) {
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                getParent().requestDisallowInterceptTouchEvent(true);
+            }
             return this.gestureDetector.onTouchEvent(event);
         }
         return super.onTouchEvent(event);

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="challenge_progress">%1$d / %2$d 分  ·  第 %3$d 星</string>
+    <string name="challenge_next_gap">距离第 %1$d 颗星还差 %2$d 分</string>
+    <string name="grid_review_count">记对 %1$d/%2$d 格 · 虚线标出漏选位置</string>
+    <string name="grid_review_next">轻触继续</string>
+    <string name="grid_watch_hint">记住 %1$d 格 · %2$.1f 秒</string>
+    <string name="grid_watch_extra">加时练习 · 记住 %1$d 格 · %2$.1f 秒</string>
+    <string name="daily_entry">每日同题与好友挑战码</string>
+</resources>

@@ -216,10 +216,6 @@ public class Game4WhoNewActivity extends Game1MemoryGridActivity {
         this.grid.clearWrongCells();
         this.stateTimer.start();
         displayLevelNumber();
-        if (takeMoney) {
-            this.gameSession.moneyPaid += 30;
-            this.localDataManager.addCoinsTransaction(LocalDataManager.TYPE_BUY_LEVEL, -30);
-        }
     }
 
     protected int giveStars() {

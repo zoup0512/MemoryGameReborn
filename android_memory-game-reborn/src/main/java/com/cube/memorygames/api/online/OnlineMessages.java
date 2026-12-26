@@ -33,6 +33,9 @@ public final class OnlineMessages {
     public static final String T_OPPONENT_START = "opponent_start";
     public static final String T_TOP_REQUEST = "top_request";
     public static final String T_TOP_RESPONSE = "top_response";
+    public static final String T_DAILY_SUBMIT = "daily_submit";
+    public static final String T_DAILY_RANKING = "daily_ranking";
+    public static final String T_DAILY_BOARD = "daily_board";
     public static final String T_ROOM_CREATE = "room_create";
     public static final String T_ROOM_JOIN = "room_join";
     public static final String T_ROOM_CANCEL = "room_cancel";
@@ -135,6 +138,8 @@ public final class OnlineMessages {
     }
 
     public static class AuthOk {
+        /** Older servers do not recognize daily commands. */
+        public boolean dailyRanking;
         /** Live economy snapshot from the server's runtime config. */
         public int entryFee;
         public int winCoins;
@@ -280,6 +285,28 @@ public final class OnlineMessages {
         public TopEntry[] entries;
     }
 
+    public static class DailyEntry {
+        public int rank;
+        public String nickname;
+        public int score;
+    }
+
+    public static class DailyScores {
+        public int total;
+        public int memory;
+        public int schulte;
+        public int colors;
+    }
+
+    public static class DailyBoard {
+        public String day;
+        public DailyEntry[] total;
+        public DailyEntry[] memory;
+        public DailyEntry[] schulte;
+        public DailyEntry[] colors;
+        public DailyScores mine;
+    }
+
     public static class ErrorMsg {
         public int code;
         public String message;
@@ -288,9 +315,14 @@ public final class OnlineMessages {
     // ------------------------------------------------------------- helpers
 
     public static String envelope(String type, Object data) {
+        return envelope(type, data, null);
+    }
+
+    static String envelope(String type, Object data, String rid) {
         JsonObject root = new JsonObject();
         root.addProperty("v", VERSION);
         root.addProperty("t", type);
+        if (rid != null) root.addProperty("rid", rid);
         root.add("d", GSON.toJsonTree(data));
         return GSON.toJson(root);
     }

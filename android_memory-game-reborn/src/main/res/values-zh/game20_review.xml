@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game20_review_match">词义%1$s，图形%2$s，选 ✓</string>
+    <string name="game20_review_mismatch">词义%1$s，图形%2$s，选 ×</string>
+</resources>

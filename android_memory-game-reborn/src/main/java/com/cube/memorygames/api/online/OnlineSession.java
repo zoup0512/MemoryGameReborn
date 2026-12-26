@@ -165,6 +165,7 @@ public class OnlineSession {
      * client never enters STATE_QUEUE, so match_found must be admitted.
      */
     private volatile boolean practicePending;
+    private String requestedPracticeTier;
     /** Fired when a room command gets no server answer in time (zombie socket). */
     private Runnable pendingRoomAck;
     /** Live economy values from the last auth_ok (server runtime config). */
@@ -286,6 +287,7 @@ public class OnlineSession {
     }
 
     public void resetForAccountChange() {
+        DailyRanking.onAccountChange(appContext);
         runtime.party().reset();
         disconnect();
         reconnectBlocked=false;
@@ -415,6 +417,10 @@ public class OnlineSession {
         return this.practiceMode;
     }
 
+    boolean isPracticePending() {
+        return practicePending;
+    }
+
     public OnlineMessages.OpponentInfo getOpponent() {
         return opponent;
     }
@@ -488,7 +494,7 @@ public class OnlineSession {
         roundClock.reset(0L);
         lastRoundStart = null;
         friendRoomPending = false;
-        practicePending = false;
+        clearPracticeRequest();
         cancelAcceptFallback();
         cancelRoomAck();
         runtime.removeCallbacks(reconnectRunnable);
@@ -601,7 +607,7 @@ public class OnlineSession {
     private Runnable queuedWatchdog;
 
     public void startMatchmaking() {
-        if (runtime.party().occupied()) return;
+        if (practicePending || runtime.party().occupied()) return;
         if (!canAutoConnect() || runtime.accountBusy()) return;
         if (this.appContext != null
                 && !com.cube.memorygames.security.IntegritySentinel.isIntact(this.appContext)) {
@@ -680,12 +686,20 @@ public class OnlineSession {
      * with a difficulty-tier bot instantly; match_found arrives with
      * mode=PRACTICE on the same socket.
      */
-    public void sendBotMatchRequest(String difficulty) {
-        if (!canChangeAccount() || !canAutoConnect() || runtime.accountBusy()) return;
+    public boolean sendBotMatchRequest(String difficulty) {
+        if (difficulty == null || difficulty.isEmpty()
+                || !canChangeAccount() || !canAutoConnect() || runtime.accountBusy()) return false;
         OnlineMessages.BotMatchRequest request = new OnlineMessages.BotMatchRequest();
         request.difficulty = difficulty;
+        requestedPracticeTier = difficulty;
         practicePending = true;
         sendRoomCommand(OnlineMessages.T_BOT_MATCH_REQUEST, request);
+        return true;
+    }
+
+    private void clearPracticeRequest() {
+        practicePending = false;
+        requestedPracticeTier = null;
     }
 
     /** Legacy room ownership used by the unified entry screen across Activity recreation. */
@@ -727,13 +741,14 @@ public class OnlineSession {
         runtime.postDelayed(new Runnable() {
             @Override
             public void run() {
-                if (attempt != connectionEpoch || command != roomCommandEpoch || reconnectBlocked) return;
-                if (runtime.connected() && state == STATE_IDLE) {
+                if (command != roomCommandEpoch || reconnectBlocked) return;
+                if (OnlineMessages.T_BOT_MATCH_REQUEST.equals(type) && !practicePending) return;
+                if (attempt == connectionEpoch && runtime.connected() && state == STATE_IDLE) {
                     send(type, data);
                     scheduleRoomAck(type);
                 } else {
                     friendRoomPending=false;
-                    practicePending=false;
+                    clearPracticeRequest();
                     notifyError(-1, "connection lost");
                 }
             }
@@ -754,7 +769,7 @@ public class OnlineSession {
                         && OnlineSession.this.state != STATE_MATCH
                         && OnlineSession.this.state != STATE_QUEUE) {
                     friendRoomPending=false;
-                    practicePending=false;
+                    clearPracticeRequest();
                     diagnostic("room_timeout", "reason", "room_ack");
                     notifyError(-1, "no response");
                 }
@@ -835,6 +850,12 @@ public class OnlineSession {
     }
 
     public void cancelMatchmaking() {
+        if (practicePending) {
+            // Also invalidate a delayed send waiting for socket authorization.
+            ++roomCommandEpoch;
+            clearPracticeRequest();
+            cancelRoomAck();
+        }
         pendingQueueRejoin=false;
         queueRequestPending=false;
         cancelQueuedWatchdog();
@@ -868,10 +889,23 @@ public class OnlineSession {
 
     boolean sendParty(String type, Object data, String rid) {
         if ("party_create".equals(type) || "party_join".equals(type)) clearPendingTerminal();
-        com.google.gson.JsonObject root = new com.google.gson.JsonParser()
-                .parse(OnlineMessages.envelope(type, data)).getAsJsonObject();
-        root.addProperty("rid", rid);
-        return runtime.send(root.toString());
+        return runtime.send(OnlineMessages.envelope(type, data, rid));
+    }
+
+    boolean sendDaily(long owner, String day, OnlineMessages.DailyScores scores, String rid) {
+        AuthOk profile = lastProfile;
+        if (state != STATE_IDLE || !runtime.connected() || !canChangeAccount()
+                || runtime.accountBusy() || profile == null || !profile.dailyRanking
+                || profile.userId != owner || owner <= 0) return false;
+        com.google.gson.JsonObject data = new com.google.gson.JsonObject();
+        data.addProperty("day", day);
+        if (scores != null) {
+            data.addProperty("memory", scores.memory);
+            data.addProperty("schulte", scores.schulte);
+            data.addProperty("colors", scores.colors);
+        }
+        String type = scores == null ? OnlineMessages.T_DAILY_RANKING : OnlineMessages.T_DAILY_SUBMIT;
+        return runtime.send(OnlineMessages.envelope(type, data, rid));
     }
 
     /** Called from Game1MemoryGridActivity.updateOnlineScore() in online mode. */
@@ -950,6 +984,8 @@ public class OnlineSession {
             diagnostic("frame_dropped", "reason", "bad_type");
             return;
         }
+        if ((OnlineMessages.T_DAILY_BOARD.equals(type) || OnlineMessages.T_ERROR.equals(type))
+                && DailyRanking.receive(type, json)) return;
         if ((type.startsWith("party_") || OnlineMessages.T_ERROR.equals(type))
                 && runtime.party().receive(type, json)) return;
         if (DiagnosticSanitizer.businessType(type)) diagnosticFrame(json, type);
@@ -1033,7 +1069,7 @@ public class OnlineSession {
             // A rejected room command (404/409) ends the pending pairing;
             // leaving the flag set would wrongly admit a stale match_found.
             this.friendRoomPending = false;
-            this.practicePending = false;
+            clearPracticeRequest();
             cancelRoomAck();
             cancelQueuedWatchdog();
             pendingQueueRejoin=false;
@@ -1063,9 +1099,19 @@ public class OnlineSession {
             runtime.debug("match_found handling, state=" + state, null);
             MatchFound found = OnlineMessages.payloadOf(json, MatchFound.class);
             if (found != null) {
+                // A late reply for a cancelled practice must not claim a new ranked queue.
+                if (this.matchId != null && !this.matchId.equals(found.matchId)) return;
+                String expectedMode = practicePending || practiceMode ? MODE_PRACTICE
+                        : friendRoomPending || friendMode ? MODE_FRIEND : MODE_RANKED;
+                if (found.mode == null || found.mode.isEmpty()) found.mode = expectedMode;
+                if (!expectedMode.equals(found.mode)) return;
+                if (practicePending && found.opponent != null
+                        && (found.opponent.tier == null || found.opponent.tier.isEmpty())) {
+                    found.opponent.tier = requestedPracticeTier;
+                }
                 clearPendingTerminal();
                 this.friendRoomPending = false;
-                this.practicePending = false;
+                clearPracticeRequest();
                 cancelRoomAck();
                 this.matchId = found.matchId;
                 this.opponent = found.opponent;
@@ -1111,7 +1157,7 @@ public class OnlineSession {
                 this.pendingQueueRejoin = false;
                 this.queueRequestPending = false;
                 this.friendRoomPending = false;
-                this.practicePending = false;
+                clearPracticeRequest();
                 cancelRoomAck();
                 cancelQueuedWatchdog();
                 setState(STATE_IDLE);
@@ -1202,6 +1248,10 @@ public class OnlineSession {
         if (OnlineMessages.T_MATCH_END.equals(type)) {
             MatchEnd end = OnlineMessages.payloadOf(json, MatchEnd.class);
             if (end != null && this.matchId != null && !this.matchEndSeen) {
+                // Older servers omit the mode. Capture it before releasing the match.
+                if (end.mode == null || end.mode.isEmpty()) {
+                    end.mode = practiceMode ? MODE_PRACTICE : friendMode ? MODE_FRIEND : MODE_RANKED;
+                }
                 diagnostic("match_end", "score", end.myScore);
                 cancelAcceptFallback();
                 applySettlement(end);
@@ -1343,6 +1393,7 @@ public class OnlineSession {
         this.matchEndSeen = true;
         if (ended) {
             // Settlement rows need the game labels, not an occupied/launchable match snapshot.
+            if (end.mode == null || end.mode.isEmpty()) end.mode = pending.mode;
             this.rounds = pending.rounds;
             diagnostic("match_end", "score", end.myScore);
             applySettlement(end);
@@ -1416,7 +1467,7 @@ public class OnlineSession {
         this.pendingQueueRejoin = false;
         this.queueRequestPending = false;
         this.friendRoomPending = false;
-        this.practicePending = false;
+        clearPracticeRequest();
         cancelRoomAck();
         cancelQueuedWatchdog();
         setState(STATE_IDLE);

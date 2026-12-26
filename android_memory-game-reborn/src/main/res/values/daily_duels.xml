@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="daily_duels_title">Daily challenge</string>
+    <string name="duel_day">%1$s · Resets at midnight in Beijing</string>
+    <string name="duel_rules">Memory, Schulte and Colors · 100 points each. Your first complete run today counts for the leaderboard. Replays are practice.</string>
+    <string name="duel_first">First run · %1$d / 300</string>
+    <string name="duel_practice">Play again for practice</string>
+    <string name="duel_play">Play all three rounds</string>
+    <string name="duel_rankings">Daily leaderboards</string>
+    <string name="duel_join">Enter a challenge code</string>
+    <string name="duel_code_hint">Paste a code from a friend to play the same three rounds and compare scores.</string>
+    <string name="duel_code">Challenge code</string>
+    <string name="duel_check">View challenge</string>
+    <string name="duel_invalid">Check your code and the challenge date.</string>
+    <string name="duel_friend">%1$s · Score to beat: %2$d / 300</string>
+    <string name="duel_memory_rules">You have 1.8 seconds to remember five blue tiles. Tap five places once the tiles disappear. Each hit earns 20 points.</string>
+    <string name="duel_memorize">Remember the five blue tiles</string>
+    <string name="duel_recall">Tap the five hidden tiles</string>
+    <string name="duel_memory_result">Memory · %1$d pts · %2$d / 5 correct</string>
+    <string name="duel_to_schulte">Next · Schulte</string>
+    <string name="duel_numbers_rules">Tap 1 to 16 in order within 20 seconds. Each number earns 5 points. Clear the board for an extra point per full second left.</string>
+    <string name="duel_numbers_clock">Find %1$d · %2$d s</string>
+    <string name="duel_numbers_result">Schulte · %1$d pts · %2$d / 16 found</string>
+    <string name="duel_colors_rules">Does the word name the color of the circle? Ignore the ink. Answer 10 questions in 15 seconds for 10 points each.</string>
+    <string name="duel_yes">Match</string>
+    <string name="duel_no">Different</string>
+    <string name="duel_colors_clock">%1$d / 10 · %2$d s</string>
+    <string name="duel_official">First run today</string>
+    <string name="duel_practice_result">Practice result</string>
+    <string name="duel_total">%1$d / 300</string>
+    <string name="duel_details">Memory %1$d · Schulte %2$d · Colors %3$d</string>
+    <string name="duel_ahead">Friend %1$d · You won by %2$d</string>
+    <string name="duel_behind">Friend %1$d · You trailed by %2$d</string>
+    <string name="duel_tie">Both scored %1$d</string>
+    <string name="duel_copy">Copy challenge code</string>
+    <string name="duel_cell">Row %1$d, column %2$d</string>
+</resources>

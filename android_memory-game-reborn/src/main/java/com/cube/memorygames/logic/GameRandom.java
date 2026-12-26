@@ -28,6 +28,11 @@ public class GameRandom {
         return random.nextInt(bound);
     }
 
+    public static int nextGridIndex(int size, boolean online) {
+        // Older clients use this exclusive upper bound in seeded matches.
+        return nextInt(online && size > 1 ? size - 1 : size);
+    }
+
     public static double nextDouble() {
         return random.nextDouble();
     }

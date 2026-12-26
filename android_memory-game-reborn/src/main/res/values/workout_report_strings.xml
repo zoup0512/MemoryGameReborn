@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workout_today">Daily workout · %1$d/4</string>
+    <string name="workout_reward_hint">Finish all four to earn %1$d offline coins.</string>
+    <string name="workout_done">Complete! New personal bests · %1$d\nOffline coins +%2$d</string>
+    <string name="workout_warmup">Warm up</string>
+    <string name="workout_practice">Focused practice</string>
+    <string name="workout_explore">Explore</string>
+    <string name="workout_challenge">Beat your best</string>
+    <string name="workout_record_level">New best · Level %1$d</string>
+    <string name="workout_finished_level">Done · Level %1$d</string>
+    <string name="workout_week_summary">Full workouts this week · %1$d/7</string>
+    <string name="workout_report_title">Training report</string>
+    <string name="workout_week_range">Last 7 days</string>
+    <string name="workout_month_range">Last 30 days</string>
+    <string name="workout_radar_missing">No record</string>
+    <string name="workout_change">%1$s %2$+d%%</string>
+    <string name="workout_comparison_text">Change from the previous %1$d days\n%2$s</string>
+    <string name="workout_no_comparison">Repeat a game from the previous %1$d days to see your trend.</string>
+    <string name="workout_report_explanation">The chart compares average levels with each game’s gold target. Trends compare only games played in both periods.</string>
+    <string name="workout_plan_description">Warm up, practice, explore and try for a personal best. Each daily set draws on your history and covers four different skills.</string>
+    <string-array name="workout_axes">
+        <item>Memory</item>
+        <item>Attention</item>
+        <item>Speed</item>
+        <item>Problem solving</item>
+        <item>Flexibility</item>
+        <item>Imagination</item>
+    </string-array>
+</resources>

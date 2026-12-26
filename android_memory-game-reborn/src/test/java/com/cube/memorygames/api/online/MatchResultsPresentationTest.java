@@ -24,9 +24,26 @@ public class MatchResultsPresentationTest {
         assertTrue(settlement.indexOf("this.roundResults.removeAllViews()") < results);
         assertTrue(settlement.indexOf("setOnClickListener") > show);
         assertFalse(source.contains("okButton"));
-        assertTrue(settlement.contains("this.bottomButton.setText(R.string.nextDuel)"));
+        assertTrue(settlement.contains("R.string.online_ranked_again, session.getServerEntryFee()"));
         assertTrue(settlement.contains("end.coinDelta"));
         assertTrue(settlement.contains("end.eloDelta"));
+    }
+
+    @Test public void practiceAndSoloActionsCannotEnterTheRankedQueue() throws Exception {
+        String source = source();
+        int start = source.indexOf("if (OnlineSession.MODE_PRACTICE.equals(end.mode))");
+        int ranked = source.indexOf("else if (OnlineSession.MODE_RANKED.equals(end.mode))", start);
+        String practice = source.substring(start, ranked);
+        assertTrue(practice.contains("repeatPractice(tier)"));
+        assertTrue(practice.contains("chooseDifficulty()"));
+        assertFalse(practice.contains("startMatchmaking()"));
+        String actions = source.substring(source.indexOf("private void repeatPractice("),
+                source.indexOf("private void updateModeChip("));
+        assertTrue(actions.contains("sendBotMatchRequest(tier)"));
+        assertTrue(actions.contains("canPlaySprint(focus.game)"));
+        assertTrue(actions.contains("getGameActivity(focus.game)"));
+        assertFalse(actions.contains("EXTRA_ONLINE_GAME"));
+        assertFalse(actions.contains("startMatchmaking()"));
     }
 
     @Test public void matchCompletionStillAutomaticallyOpensSettlementAndPreservesReturnGuard() throws Exception {

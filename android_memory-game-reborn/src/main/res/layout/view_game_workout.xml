@@ -1,10 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:orientation="vertical" android:background="@color/background" android:layout_width="fill_parent" android:layout_height="fill_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <ImageView android:layout_gravity="top" android:id="@id/gameImage" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dip" android:layout_marginRight="16.0dip" android:layout_marginBottom="16.0dip" android:scaleType="centerInside" />
-    <FrameLayout android:id="@id/finishedLayout" android:background="#eeffffff" android:layout_width="fill_parent" android:layout_height="fill_parent">
-        <ImageView android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="8.0dip" app:tint="@color/finished_icon_color" app:srcCompat="@drawable/ic_ok" />
-    </FrameLayout>
-    <TextView android:textSize="12.0sp" android:textColor="@android:color/black" android:layout_gravity="bottom" android:id="@id/gameName" android:paddingLeft="8.0dip" android:paddingRight="8.0dip" android:paddingBottom="8.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" />
-    <View android:layout_gravity="bottom" android:id="@id/categoryColorView" android:background="@color/categorySpeed" android:layout_width="fill_parent" android:layout_height="6.0dip" />
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="@color/background">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingTop="8dp" android:orientation="vertical" android:gravity="center_horizontal">
+        <TextView android:id="@+id/workout_role"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#27526A" android:textSize="12sp"
+            android:paddingStart="8dp" android:paddingEnd="8dp" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="62dp">
+            <ImageView android:id="@id/gameImage"
+                android:layout_width="match_parent" android:layout_height="match_parent"
+                android:importantForAccessibility="no" android:scaleType="fitCenter" />
+            <ImageView android:id="@id/finishedLayout"
+                android:layout_width="match_parent" android:layout_height="match_parent"
+                android:background="@color/background" android:padding="12dp"
+                android:importantForAccessibility="no" app:tint="@color/categoryAttention"
+                app:srcCompat="@drawable/ic_ok" android:visibility="gone" />
+        </FrameLayout>
+        <TextView android:id="@id/gameName"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/workout_games_title_color" android:textSize="14sp"
+            android:gravity="center" android:paddingStart="6dp"
+            android:paddingEnd="6dp" android:paddingBottom="12dp" />
+    </LinearLayout>
+    <View android:id="@id/categoryColorView"
+        android:layout_gravity="bottom" android:layout_width="match_parent" android:layout_height="4dp" />
 </FrameLayout>

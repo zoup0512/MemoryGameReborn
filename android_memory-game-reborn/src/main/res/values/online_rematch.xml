@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="online_practice_again">Practice again · %1$s</string>
+    <string name="online_practice_change_tier">Change difficulty</string>
+    <string name="online_practice_pending">Preparing practice…</string>
+    <string name="online_ranked_again">Ranked again · %1$d coins</string>
+    <string name="online_back_to_lobby">Back to lobby</string>
+    <string name="online_focus_gap">%1$s · %2$d points behind</string>
+    <string name="online_focus_practice">Solo practice · %1$s</string>
+</resources>

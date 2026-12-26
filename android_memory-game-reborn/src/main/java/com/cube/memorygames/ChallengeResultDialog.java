@@ -11,6 +11,7 @@ import butterknife.ButterKnife;
 import butterknife.OnClick;
 import com.memory.brain.training.games.R;
 import com.cube.memorygames.ui.DialogUi;
+import com.cube.memorygames.api.local.challenge.ChallengeScore;
 
 public class ChallengeResultDialog extends Dialog {
     @BindView(R.id.gameName)
@@ -74,12 +75,13 @@ public class ChallengeResultDialog extends Dialog {
 
     public void setGoalScore(int goalScore) {
         this.goal.setText(getContext().getString(R.string.dg_challenge_goal, goalScore));
-        long gap = (long) goalScore - this.achievedScore;
+        ChallengeScore scale = new ChallengeScore(goalScore);
+        long gap = (long) scale.nextTarget(achievedScore) - achievedScore;
         this.difference.setText(gap > 0
-                ? getContext().getString(R.string.dg_challenge_gap, gap)
+                ? getContext().getString(R.string.challenge_next_gap, stars + 1, gap)
                 : getContext().getString(R.string.dg_challenge_goal_met));
         this.starsDescription.setText(getContext().getString(R.string.dg_challenge_star_rules,
-                this.stars, (int) (goalScore * 0.5d), (int) (goalScore * 0.75d), goalScore));
+                this.stars, scale.oneStar, scale.twoStars, scale.threeStars));
         this.goal.setVisibility(android.view.View.VISIBLE);
         this.difference.setVisibility(android.view.View.VISIBLE);
     }

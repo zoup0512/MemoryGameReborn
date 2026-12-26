@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grid_training">网格专项练习</string>
+    <string name="gt_sequence">依次记忆</string>
+    <string name="gt_sequence_hint">观察 4 个依次亮起的格子，按原顺序点回。</string>
+    <string name="gt_batch">分批闪现</string>
+    <string name="gt_batch_hint">每次亮起 2 格，共两批。记住全部 4 格，点击顺序不限。</string>
+    <string name="gt_distractors">排除干扰</string>
+    <string name="gt_distractors_hint">只记住 4 个圆点，忽略带叉的格子。</string>
+    <string name="gt_timed">限时回忆</string>
+    <string name="gt_timed_hint">圆点消失后，在 4 秒内找出全部 4 格。</string>
+    <string name="gt_turns">连续旋转</string>
+    <string name="gt_turns_hint">棋盘会连续旋转两到三次。找出 4 个圆点旋转后的位置。</string>
+    <string name="gt_mirror">镜像翻转</string>
+    <string name="gt_mirror_hint">棋盘会左右或上下翻转。找出 4 个圆点翻转后的位置。</string>
+    <string name="gt_predict">方向预判</string>
+    <string name="gt_predict_hint">根据箭头提示，在脑中旋转棋盘，点出 4 个圆点的落点。</string>
+    <string name="gt_right">↻ 顺时针 90°</string>
+    <string name="gt_left">↺ 逆时针 90°</string>
+    <string name="gt_rows">上下翻转</string>
+    <string name="gt_columns">左右翻转</string>
+    <string name="gt_watch">记住圆点的位置</string>
+    <string name="gt_tap">找出圆点 · 已找到 %1$d/4</string>
+    <string name="gt_tap_sequence">按顺序点击 · 已找到 %1$d/4</string>
+    <string name="gt_remaining">已找到 %1$d/4 · 剩余 %2$d 秒</string>
+    <string name="gt_timeout">时间到 · 已找到 %1$d/4</string>
+    <string name="gt_correct">全部正确</string>
+    <string name="gt_review">答对 %1$d/4 · × 误点 · ○ 漏点</string>
+    <string name="gt_review_sequence">答对 %1$d/4 · 数字表示正确顺序</string>
+    <string name="gt_cell">第 %1$d 行第 %2$d 列 %3$s</string>
+    <string name="gt_retry">重试本题</string>
+    <string name="gt_new">换一题</string>
+    <string name="gt_replay">慢速回看</string>
+    <string name="gt_modes">切换练习</string>
+    <string name="gt_close">关闭</string>
+</resources>

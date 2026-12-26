@@ -2,6 +2,7 @@ package com.memorygames.pk.ws;
 
 import com.memorygames.pk.admin.*;
 import com.memorygames.pk.config.PkProperties;
+import com.memorygames.pk.daily.DailyRankingService;
 import com.memorygames.pk.match.*;
 import com.memorygames.pk.party.PartyManager;
 import com.memorygames.pk.protocol.ProtocolCodec;
@@ -32,7 +33,7 @@ class CloseReaperTest {
         PkWebSocketHandler gateway=new PkWebSocketHandler(users,mock(Matchmaker.class),mock(MatchManager.class),
                 new PlayerLifecycle(),mock(Rating.class),new PkProperties(),mock(MatchRecordRepository.class),
                 mock(SeasonService.class),new AdminState(),new EventRing(),new SessionStats(),new AdminMetrics(),
-                mock(AccountService.class),parties);
+                mock(AccountService.class),parties,mock(DailyRankingService.class));
         List<WebSocketSession> sockets=new ArrayList<>();List<PlayerEndpoint.WebSocket> endpoints=new ArrayList<>();
         CountDownLatch closed=new CountDownLatch(3);AtomicInteger closeCalls=new AtomicInteger();
         try {

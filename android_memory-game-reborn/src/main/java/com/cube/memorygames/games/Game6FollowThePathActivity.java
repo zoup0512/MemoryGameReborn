@@ -17,6 +17,7 @@ import java.util.List;
 
 public class Game6FollowThePathActivity extends Game1MemoryGridActivity {
     private List<Integer> addedSuccessCellsSequence = new ArrayList();
+    private int mistakenCell;
 
     private class HideTextFlowState implements GameFlowState {
         private HideTextFlowState() {
@@ -89,7 +90,7 @@ public class Game6FollowThePathActivity extends Game1MemoryGridActivity {
         }
         LayoutParams params = new LayoutParams(side, side);
         params.addRule(13, -1);
-        this.grid = new RectangularCircleGrid(this, this.progression.getCurrentGridSize(), this.progression.getCurrentGridSize(), 0, side, side);
+        this.grid = new RectangularCircleGrid(this, this.progression.getCurrentGridSize(), this.progression.getCurrentGridSize(), 0, side, side, this.isOnlineGame);
         this.grid.setCellTypes(1);
         this.gridContainer.addView((View) this.grid, 0, params);
         this.grid.setGridEventsListener(this);
@@ -106,10 +107,24 @@ public class Game6FollowThePathActivity extends Game1MemoryGridActivity {
             SoundUtils.playSound(this, SOUND.TAP);
             showWin();
         } else if (((Integer) this.addedSuccessCellsSequence.get(this.grid.getCurrentSuccessCellsClicked() - 1)).intValue() != lastAddedCellClicked) {
-            showFailure();
+            mistakenCell = lastAddedCellClicked;
             ((RectangularCircleGrid) this.grid).setWrongCell(lastAddedCellClicked);
+            showFailure();
         } else {
             SoundUtils.playSound(this, SOUND.TAP);
         }
+    }
+
+    @Override
+    protected String showMistakeReview() {
+        int expectedStep = grid.getCurrentSuccessCellsClicked();
+        int chosenStep = addedSuccessCellsSequence.indexOf(mistakenCell) + 1;
+        ((RectangularCircleGrid) grid).showStepOrder(addedSuccessCellsSequence, expectedStep, chosenStep);
+        return getString(R.string.review_path_step, expectedStep, chosenStep);
+    }
+
+    @Override
+    protected int reviewDurationMs() {
+        return Math.min(2300, 1150 + 140 * addedSuccessCellsSequence.size());
     }
 }

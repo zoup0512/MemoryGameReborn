@@ -10,7 +10,9 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build.VERSION;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.CompoundButton.OnCheckedChangeListener;
@@ -34,6 +36,7 @@ public class RectangularCircleGrid extends GridLayout implements GameGrid {
     private int currentSuccessCellsClicked = 0;
     private GridEventsListener gridEventsListener;
     private int height;
+    private final boolean online;
     private int lastAddedSuccessCellIndex = -1;
     private int rotatedAngle = 0;
     private int rowCount;
@@ -88,8 +91,10 @@ public class RectangularCircleGrid extends GridLayout implements GameGrid {
         }
     }
 
-    public RectangularCircleGrid(Context context, int colCount, int rowCount, int successCells, int width, int height) {
+    public RectangularCircleGrid(Context context, int colCount, int rowCount, int successCells,
+                                 int width, int height, boolean online) {
         super(context);
+        this.online = online;
         this.colCount = colCount;
         this.rowCount = rowCount;
         this.successCells = successCells;
@@ -212,7 +217,7 @@ public class RectangularCircleGrid extends GridLayout implements GameGrid {
         }
         int currentSelectedDrawableIndex = 0;
         while (successCellsPlaced < this.successCells) {
-            ToggleButton winButton = (ToggleButton) getChildAt(GameRandom.nextInt(getChildCount() - 1));
+            ToggleButton winButton = (ToggleButton) getChildAt(GameRandom.nextGridIndex(getChildCount(), online));
             if (winButton.getTag() == null) {
                 winButton.setTag("Success");
                 if (!this.useDrawablesAsCells) {
@@ -223,7 +228,7 @@ public class RectangularCircleGrid extends GridLayout implements GameGrid {
                     winButton.setBackgroundDrawable((Drawable) this.cellDrawables.get(currentSelectedDrawableIndex));
                     currentSelectedDrawableIndex++;
                 } else {
-                    winButton.setBackgroundDrawable((Drawable) this.cellDrawables.get(GameRandom.nextInt(this.cellDrawables.size() - 1)));
+                    winButton.setBackgroundDrawable(this.cellDrawables.get(GameRandom.nextGridIndex(this.cellDrawables.size(), online)));
                 }
                 winButton.setOnCheckedChangeListener(this.successCellClickListener);
                 successCellsPlaced++;
@@ -235,7 +240,7 @@ public class RectangularCircleGrid extends GridLayout implements GameGrid {
         boolean properPlaceFound = false;
         int x = -1;
         while (!properPlaceFound) {
-            x = GameRandom.nextInt(getChildCount() - 1);
+            x = GameRandom.nextGridIndex(getChildCount(), online);
             ToggleButton winButton = (ToggleButton) getChildAt(x);
             if (winButton.getTag() == null) {
                 winButton.setTag("Success");
@@ -247,6 +252,29 @@ public class RectangularCircleGrid extends GridLayout implements GameGrid {
         this.successCells++;
         this.lastAddedSuccessCellIndex = x;
         return x;
+    }
+
+    public void showStepOrder(List<Integer> sequence, int expectedStep, int chosenStep) {
+        int interval = Math.min(140, 1150 / sequence.size());
+        for (int i = 0; i < sequence.size(); i++) {
+            ToggleButton button = (ToggleButton) getChildAt(sequence.get(i));
+            int step = i + 1;
+            GradientDrawable circle = new GradientDrawable();
+            circle.setShape(GradientDrawable.OVAL);
+            int fill = step <= expectedStep ? R.color.grid_correct : R.color.memory_background_grid;
+            circle.setColor(getResources().getColor(fill));
+            if (step == expectedStep || step == chosenStep) {
+                int border = step == chosenStep ? R.color.grid_wrong : R.color.button_pressed;
+                circle.setStroke(Math.max(1, button.getWidth() / 14), getResources().getColor(border));
+            }
+            button.setBackground(circle);
+            button.setPadding(0, 0, 0, 0);
+            button.setTextColor(Color.BLACK);
+            button.setTextSize(TypedValue.COMPLEX_UNIT_PX, button.getWidth() * 0.4f);
+            button.setText(String.valueOf(step));
+            button.setAlpha(0.35f);
+            button.animate().alpha(1f).setStartDelay((long) i * interval).setDuration(140).start();
+        }
     }
 
     public int getSuccessCells() {

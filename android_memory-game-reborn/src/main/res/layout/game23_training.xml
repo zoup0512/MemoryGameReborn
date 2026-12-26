@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/game23_title"
+        style="@style/AppDialogTitle"
+        android:text="@string/game23_training" />
+
+    <TextView
+        android:id="@+id/game23_status"
+        style="@style/AppDialogBody"
+        android:layout_marginTop="8dp" />
+
+    <LinearLayout
+        android:id="@+id/game23_options"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/AppDialogBody"
+            android:labelFor="@+id/game23_size"
+            android:text="@string/game23_size" />
+
+        <Spinner
+            android:id="@id/game23_size"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:entries="@array/game23_sizes" />
+
+        <TextView
+            style="@style/AppDialogBody"
+            android:layout_marginTop="8dp"
+            android:labelFor="@+id/game23_order"
+            android:text="@string/game23_order" />
+
+        <Spinner
+            android:id="@id/game23_order"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:entries="@array/game23_orders" />
+    </LinearLayout>
+
+    <GridLayout
+        android:id="@+id/game23_board"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/game23_play"
+        style="@style/AppDialogPrimaryButton"
+        android:layout_marginTop="16dp"
+        android:text="@string/start" />
+
+    <Button
+        android:id="@+id/game23_secondary"
+        style="@style/AppDialogSecondaryButton"
+        android:layout_marginTop="8dp"
+        android:text="@string/dg_cancel" />
+</LinearLayout>

@@ -15,7 +15,6 @@
     <string name="dg_continue_remaining">本局金币重试剩余 %1$d 次，上限 %2$d 次。</string>
     <string name="dg_continue_limit">本局已用完 %1$d 次金币重试。你仍可重新开始或查看成绩。</string>
     <string name="dg_continue_insufficient">还差 %1$d 金币，无法重试当前关卡。本局金币重试剩余 %2$d 次，可重新开始或查看成绩。</string>
-    <string name="dg_continue_paid">重试当前关卡 · 30 金币</string>
     <string name="dg_trophy_title">获得新奖杯！</string>
     <string name="dg_achievement_level">已达到第 %1$d 关</string>
     <string name="dg_trophy_continue_hint">成就已保存。点击“继续”后恢复游戏。</string>

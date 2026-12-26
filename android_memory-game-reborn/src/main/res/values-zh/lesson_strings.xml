@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lesson_memory_watch">记住两个蓝色格子的位置。准备好后，把它们藏起来。</string>
+    <string name="lesson_memory_hide">记好了，藏起来</string>
+    <string name="lesson_memory_find">点出刚才的两个蓝格，顺序随意。</string>
+    <string name="lesson_memory_last">找对了！再找出另一个蓝格。</string>
+    <string name="lesson_memory_miss">这个格子没有亮过。可以再试，或重新看一遍。</string>
+    <string name="lesson_memory_peek">重新看一遍</string>
+    <string name="lesson_cell">第 %1$d 行，第 %2$d 列</string>
+    <string name="lesson_cell_on">第 %1$d 行，第 %2$d 列，蓝格</string>
+    <string name="lesson_medal">初试身手</string>
+    <string name="lesson_medal_earned">两个蓝格都找到了！入门徽章已收进奖杯页。</string>
+    <string name="lesson_medal_replay">初试身手 · 重温教学</string>
+    <string name="lesson_next_colors">试试颜色判断</string>
+    <string name="lesson_colors">读字的意思。它和圆形的颜色一样吗？</string>
+    <string name="lesson_colors_next">答对了！换个圆形，再判断一次。</string>
+    <string name="lesson_colors_red">字里写的是红色，圆形也是红色。请选“一样”。</string>
+    <string name="lesson_colors_blue">字里写的是红色，圆形是蓝色。请选“不同”。</string>
+    <string name="lesson_different">× 不同</string>
+    <string name="lesson_same">✓ 一样</string>
+    <string name="lesson_plane_yellow">黄色飞机看机头。朝机头所指的方向滑动。</string>
+    <string name="lesson_plane_green">绿色飞机看移动方向。顺着它飞行的方向滑动。</string>
+    <string name="lesson_plane_right">黄色飞机的机头朝右，向右滑试试。</string>
+    <string name="lesson_plane_left">绿色飞机正向左移动，向左滑试试。</string>
+    <string name="lesson_ready">练习完成</string>
+    <string name="lesson_points">两次判断都完成了，其中 %1$d 次一试就对。</string>
+    <string name="lesson_report">记忆网格 · 找对 2 格，误点 %1$d 次\n颜色判断 · %2$d / 2 题一次答对\n\n今日训练还有四款游戏等你体验。</string>
+    <string name="lesson_browse">去选游戏</string>
+    <string name="lesson_back">返回玩法介绍</string>
+</resources>

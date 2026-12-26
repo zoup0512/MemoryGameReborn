@@ -6,6 +6,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -35,6 +36,9 @@ public final class ProtocolCodec {
     public static final String T_MATCH_START = "match_start";
     public static final String T_ROUND_READY = "round_ready";
     public static final String T_TOP_REQUEST = "top_request";
+    public static final String T_DAILY_SUBMIT = "daily_submit";
+    public static final String T_DAILY_RANKING = "daily_ranking";
+    public static final String T_DAILY_BOARD = "daily_board";
     public static final String T_ROOM_CREATED = "room_created";
     public static final String T_HISTORY_REQUEST = "history_request";
     public static final String T_HISTORY_RESPONSE = "history_response";
@@ -277,7 +281,13 @@ public final class ProtocolCodec {
         public TopEntry[] entries;
     }
 
+    public record DailyEntry(int rank, String nickname, int score) { }
+    public record DailyScore(int total, int memory, int schulte, int colors) { }
+    public record DailyBoard(String day, List<DailyEntry> total, List<DailyEntry> memory,
+                             List<DailyEntry> schulte, List<DailyEntry> colors, DailyScore mine) { }
+
     public static class AuthOk {
+        public boolean dailyRanking;
         public String token;
         public String accountType;
         public String avatarValue;

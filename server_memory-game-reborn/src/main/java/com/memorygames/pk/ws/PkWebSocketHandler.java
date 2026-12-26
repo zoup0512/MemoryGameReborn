@@ -6,6 +6,7 @@ import com.memorygames.pk.admin.EventRing;
 import com.memorygames.pk.admin.SessionStats;
 import com.memorygames.pk.protocol.ProtocolCodec;
 import com.memorygames.pk.config.PkProperties;
+import com.memorygames.pk.daily.DailyRankingService;
 import com.memorygames.pk.match.MatchRecord;
 import com.memorygames.pk.match.MatchRecordRepository;
 import com.memorygames.pk.match.MatchRoom;
@@ -60,6 +61,7 @@ public class PkWebSocketHandler extends TextWebSocketHandler {
     private final PkProperties properties;
     private final MatchRecordRepository records;
     private final SeasonService seasons;
+    private final DailyRankingService dailyRankings;
     private final AdminState adminState;
     private final EventRing events;
     private final SessionStats stats;
@@ -115,6 +117,7 @@ public class PkWebSocketHandler extends TextWebSocketHandler {
     private final WsRateLimiter registerPerIp = new WsRateLimiter(60_000L, 30);
     private final WsRateLimiter authPerSession = new WsRateLimiter(60_000L, 15);
     private final WsRateLimiter messagesPerSession = new WsRateLimiter(10_000L, 200);
+    private final WsRateLimiter dailyPerUser = new WsRateLimiter(10_000L, 10);
 
     private PlayerEndpoint.WebSocket endpointFor(WebSocketSession session) {
         return this.endpoints.computeIfAbsent(session.getId(),
@@ -143,8 +146,9 @@ public class PkWebSocketHandler extends TextWebSocketHandler {
                               MatchRecordRepository records, SeasonService seasons,
                               AdminState adminState, EventRing events, SessionStats stats,
                               AdminMetrics metrics, AccountService accounts,
-                              com.memorygames.pk.party.PartyManager parties) {
+                              com.memorygames.pk.party.PartyManager parties, DailyRankingService dailyRankings) {
         this.parties = parties;
+        this.dailyRankings = dailyRankings;
         this.users = users;
         this.accounts = accounts;
         this.matchmaker = matchmaker;
@@ -525,6 +529,23 @@ public class PkWebSocketHandler extends TextWebSocketHandler {
                     if (ready != null) room.onRoundReady(userId, ready);
                 }
                 return;
+            case ProtocolCodec.T_DAILY_SUBMIT:
+            case ProtocolCodec.T_DAILY_RANKING: {
+                if (!this.dailyPerUser.tryAcquire(userId.toString())) {
+                    reply(session, rid, ProtocolCodec.T_ERROR, error(429, "too many daily requests"));
+                    return;
+                }
+                try {
+                    ProtocolCodec.DailyBoard board = this.dailyRankings.board(userId, envelope.d,
+                            ProtocolCodec.T_DAILY_SUBMIT.equals(envelope.t));
+                    if (session.getId().equals(this.sessionByUser.get(userId))) {
+                        reply(session, rid, ProtocolCodec.T_DAILY_BOARD, board);
+                    }
+                } catch (IllegalArgumentException invalid) {
+                    reply(session, rid, ProtocolCodec.T_ERROR, error(400, invalid.getMessage()));
+                }
+                return;
+            }
             case ProtocolCodec.T_TOP_REQUEST: {
                 java.util.List<UserAccount> top = this.users.topByElo();
                 ProtocolCodec.TopResponse response = new ProtocolCodec.TopResponse();
@@ -749,6 +770,7 @@ public class PkWebSocketHandler extends TextWebSocketHandler {
 
     private ProtocolCodec.AuthOk authOk(UserAccount account, String token) {
         ProtocolCodec.AuthOk ok = new ProtocolCodec.AuthOk();
+        ok.dailyRanking = true;
         ok.token = token;
         ok.accountType = account.accountType;
         ok.avatarValue = account.avatarValue;

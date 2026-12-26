@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lesson_memory_watch">Remember where the two blue tiles are. Hide them when you are ready.</string>
+    <string name="lesson_memory_hide">Hide the tiles</string>
+    <string name="lesson_memory_find">Tap the two blue tiles from memory, in either order.</string>
+    <string name="lesson_memory_last">You found one! Find the other blue tile.</string>
+    <string name="lesson_memory_miss">That tile was blank. Try again or take another look.</string>
+    <string name="lesson_memory_peek">Take another look</string>
+    <string name="lesson_cell">Row %1$d, column %2$d</string>
+    <string name="lesson_cell_on">Row %1$d, column %2$d, blue tile</string>
+    <string name="lesson_medal">First steps</string>
+    <string name="lesson_medal_earned">You found both tiles! Your starter badge is in Trophies.</string>
+    <string name="lesson_medal_replay">First steps · Replay tutorial</string>
+    <string name="lesson_next_colors">Try Colors</string>
+    <string name="lesson_colors">Read the word. Does it name the color of the circle?</string>
+    <string name="lesson_colors_next">Correct! Try again with a different circle.</string>
+    <string name="lesson_colors_red">The word says red and the circle is red. Choose Same.</string>
+    <string name="lesson_colors_blue">The word says red and the circle is blue. Choose Different.</string>
+    <string name="lesson_different">× Different</string>
+    <string name="lesson_same">✓ Same</string>
+    <string name="lesson_plane_yellow">For yellow planes, swipe where the nose points.</string>
+    <string name="lesson_plane_green">For green planes, swipe in the direction they move.</string>
+    <string name="lesson_plane_right">The yellow planes point right. Try swiping right.</string>
+    <string name="lesson_plane_left">The green planes are moving left. Try swiping left.</string>
+    <string name="lesson_ready">Practice complete</string>
+    <string name="lesson_points">You finished both rounds and got %1$d right on the first try.</string>
+    <string name="lesson_report">Memory Grid · 2 found, %1$d missed taps\nColors · %2$d / 2 right on the first try\n\nTry four more games in your daily workout.</string>
+    <string name="lesson_browse">Browse games</string>
+    <string name="lesson_back">Back to instructions</string>
+</resources>

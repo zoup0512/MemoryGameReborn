@@ -18,7 +18,6 @@ import androidx.core.content.ContextCompat;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
-import android.text.Html;
 import android.view.Display;
 import android.view.View;
 import android.view.View.OnClickListener;
@@ -47,6 +46,7 @@ import com.cube.memorygames.SoundUtils.SOUND;
 import com.cube.memorygames.StartGameActivity;
 import com.cube.memorygames.api.local.LocalDataManager;
 import com.cube.memorygames.api.local.challenge.ChallengeJsonGame;
+import com.cube.memorygames.api.local.challenge.ChallengeScore;
 import com.cube.memorygames.api.local.model.LocalGameSession;
 import com.cube.memorygames.api.local.model.LocalGameStats;
 import com.cube.memorygames.api.local.model.LocalUser;
@@ -59,6 +59,7 @@ import com.cube.memorygames.logic.GameFlowState;
 import com.cube.memorygames.logic.GameFlowStateTimer;
 import com.cube.memorygames.logic.GameProgression1;
 import com.cube.memorygames.logic.GameRandom;
+import com.cube.memorygames.logic.MemoryPacing;
 import com.cube.memorygames.model.GameInfo;
 import com.cube.memorygames.reminder.AppReminder;
 import com.cube.memorygames.ui.GameGrid;
@@ -84,10 +85,7 @@ public class Game1MemoryGridActivity extends AppCompatActivity implements Statis
     public static final String BUY_STARS_CLICKED_COUNT = "buyStarsClickedCountCount";
     public static final int GAME_TIME_ONLINE = 45000;
     public static final String MAX_LEVEL = "maxLevel";
-    private static final float MIN_ADVANCED_HIGH_LEVEL_PASS_KOEF = 0.9f;
-    private static final float MIN_ADVANCED_LEVEL_PASS_KOEF = 0.8f;
     protected static final double MIN_GRID_SIZE = 5.0d;
-    private static final double MIN_LEVEL_PASS_KOEF = 0.665d;
     public static final String ONLINE_REPLAYED = "onlineREplayed";
     public static final String ONLINE_SCORE = "onlineScore";
     public static final String PAUSED_COUNT = "pausedCount";
@@ -185,7 +183,9 @@ public class Game1MemoryGridActivity extends AppCompatActivity implements Statis
     View root;
     @BindView(R.id.sound)
     ToggleButton soundToggle;
-    private int startDialogDelay = 1000;
+    private MemoryPacing memoryPacing;
+    private View reviewOverlay;
+    private Runnable finishReview;
     private long startedOnlineTime;
     protected GameFlowStateTimer stateTimer;
     @BindView(R.id.text_level_ready)
@@ -397,6 +397,7 @@ public class Game1MemoryGridActivity extends AppCompatActivity implements Statis
         public void applyState() {
             Game1MemoryGridActivity.this.grid.hideChallengeCells();
             Game1MemoryGridActivity.this.grid.enableAllCells();
+            if (memoryPacing != null) displayLevelNumber();
             Game1MemoryGridActivity.this.enablePausePanel();
         }
 
@@ -695,6 +696,7 @@ public class Game1MemoryGridActivity extends AppCompatActivity implements Statis
     }
 
     protected void onDestroy() {
+        if (reviewOverlay != null) reviewOverlay.removeCallbacks(finishReview);
         if (gameDiagnostics != null) gameDiagnostics.lifecycle("destroy",
                 isChangingConfigurations() ? "configuration" : isFinishing() ? "finish" : "framework");
         if (partyBridge != null) partyBridge.detach();
@@ -723,6 +725,7 @@ public class Game1MemoryGridActivity extends AppCompatActivity implements Statis
 
     public void retryGame() {
         diagnosticQuestion("question_transition", "intent", "retry_game");
+        memoryPacing = null;
         this.buyStarsClickedCountCount = 0;
         this.videoWatchedCount = 0;
         this.pausedDuration = 0;
@@ -903,10 +906,6 @@ public class Game1MemoryGridActivity extends AppCompatActivity implements Statis
         }
         this.timerContainer.setVisibility(8);
         startLevel();
-        if (takeMoney) {
-            this.gameSession.moneyPaid += 30;
-            this.localDataManager.addCoinsTransaction(LocalDataManager.TYPE_BUY_LEVEL, -30);
-        }
     }
 
     protected void startNextLevel() {
@@ -951,6 +950,10 @@ public class Game1MemoryGridActivity extends AppCompatActivity implements Statis
 
     protected void startLevel() {
         displayLevelNumber();
+        if (!isOnlineGame && !isChallenge && "0".equals(gameInfo.getId())) {
+            if (memoryPacing == null) memoryPacing = new MemoryPacing();
+            challengeDuration = memoryPacing.observe(progression.getCurrentGridSize());
+        }
         Display display = getWindowManager().getDefaultDisplay();
         Point size = new Point();
         display.getSize(size);
@@ -960,7 +963,7 @@ public class Game1MemoryGridActivity extends AppCompatActivity implements Statis
         }
         LayoutParams params = new LayoutParams(side, side);
         params.addRule(13, -1);
-        this.grid = new RectangularGrid(this, this.progression.getCurrentGridSize(), this.progression.getCurrentGridSize(), this.progression.getCurrentWinCells(), side, side);
+        this.grid = new RectangularGrid(this, this.progression.getCurrentGridSize(), this.progression.getCurrentGridSize(), this.progression.getCurrentWinCells(), side, side, this.isOnlineGame);
         ((RectangularGrid) this.grid).setShowAnimation(true);
         this.gridContainer.addView((View) this.grid, 0, params);
         this.grid.setGridEventsListener(this);
@@ -970,6 +973,10 @@ public class Game1MemoryGridActivity extends AppCompatActivity implements Statis
 
     protected void showChallenge() {
         this.timerContainer.setVisibility(8);
+        if (memoryPacing != null) {
+            int hint = memoryPacing.extended() ? R.string.grid_watch_extra : R.string.grid_watch_hint;
+            levelNumber.setText(getString(hint, grid.getSuccessCells(), challengeDuration / 1000f));
+        }
         this.grid.showChallengeCells();
     }
 
@@ -1162,6 +1169,7 @@ public class Game1MemoryGridActivity extends AppCompatActivity implements Statis
     }
 
     protected void showWin() {
+        if (memoryPacing != null) memoryPacing.success();
         if (this.isChallenge) {
             this.userScore += getLevelScore(this.progression.getLevelNumber());
         } else {
@@ -1245,47 +1253,83 @@ public class Game1MemoryGridActivity extends AppCompatActivity implements Statis
         if (isOnlineGame) OnlineSession.get().reportLevel(this, progression.getLevelNumber(), onlineScore, false);
         this.grid.disableAllCells();
         this.grid.showChallengeCells();
-        showAppropriateDialog();
-        if (!this.isOnlineGame) {
+        String review = isOnlineGame || isChallenge ? null : showMistakeReview();
+        scheduleFailure(review);
+        if (!this.isOnlineGame && review == null) {
             this.grid.animateFinishCells();
         }
     }
 
+    protected String showMistakeReview() {
+        if (memoryPacing == null) return null;
+        memoryPacing.miss();
+        ((RectangularGrid) grid).showMistakeReview();
+        return getString(R.string.grid_review_count, grid.getCurrentSuccessCellsClicked(), grid.getSuccessCells());
+    }
+
+    protected int reviewDurationMs() {
+        return 1300;
+    }
+
     protected void showAppropriateDialog() {
+        scheduleFailure(null);
+    }
+
+    private void scheduleFailure(String review) {
         if (this.progression.getLevelNumber() > this.gameSession.endLevel) {
             this.gameSession.endLevel = this.progression.getLevelNumber();
         }
         saveGameSession();
         disablePausePanel();
-        final long diagnosticDelay = this.isOnlineGame ? getStartDialogOnlineDelay() : (long) this.startDialogDelay;
-        new Handler().postDelayed(diagnosticCallback("answer_wrong", diagnosticDelay, new Runnable() {
-            public void run() {
-                if (!Game1MemoryGridActivity.this.isFinishing()) {
-                    Game1MemoryGridActivity.this.enablePausePanel();
-                    int nextLevel = Game1MemoryGridActivity.this.progression.getLevelNumber() - 1;
-                    Integer newCup = null;
-                    if (nextLevel > Game1MemoryGridActivity.this.maxLevel) {
-                        newCup = Game1MemoryGridActivity.this.getNewCup(Game1MemoryGridActivity.this.gameInfo, nextLevel, Game1MemoryGridActivity.this.maxLevel);
-                        Game1MemoryGridActivity.this.maxLevel = nextLevel;
-                    }
-                    if (Game1MemoryGridActivity.this.isOnlineGame) {
-                        if (Game1MemoryGridActivity.this.gameInfo.getId().equals("3") || Game1MemoryGridActivity.this.gameInfo.getId().equals("6") || Game1MemoryGridActivity.this.gameInfo.getId().equals("8")) {
-                            Game1MemoryGridActivity.this.restartLevel(false);
-                        } else {
-                            Game1MemoryGridActivity.this.startNextLevel();
-                        }
-                    } else if (Game1MemoryGridActivity.this.isWorkout || Game1MemoryGridActivity.this.isChallenge || newCup == null) {
-                        Game1MemoryGridActivity.this.takeLife();
-                    } else {
-                        new TrophyDialog(Game1MemoryGridActivity.this, ((Integer) Games.get().getTrophyImages(Game1MemoryGridActivity.this.gameInfo).get(newCup.intValue())).intValue(), ((Integer) Games.get().getTrophyStrings().get(newCup.intValue())).intValue(), new OnDismissListener() {
-                            public void onDismiss(DialogInterface dialogInterface) {
-                                Game1MemoryGridActivity.this.takeLife();
-                            }
-                        }).setAchievementLevel(nextLevel).show();
-                    }
-                }
+        long delay = isOnlineGame ? getStartDialogOnlineDelay() : 1000;
+        if (review != null) delay = reviewDurationMs();
+        Runnable proceed = diagnosticCallback("answer_wrong", delay, this::resolveFailure);
+        if (review == null) {
+            root.postDelayed(proceed, delay);
+            return;
+        }
+        CharSequence previous = levelNumber.getText();
+        levelNumber.setText(review + "\n" + getString(R.string.grid_review_next));
+        ViewGroup content = findViewById(android.R.id.content);
+        View overlay = new View(this);
+        overlay.setContentDescription(levelNumber.getText());
+        reviewOverlay = overlay;
+        finishReview = () -> {
+            if (reviewOverlay != overlay) return;
+            overlay.removeCallbacks(finishReview);
+            content.removeView(overlay);
+            reviewOverlay = null;
+            finishReview = null;
+            levelNumber.setText(previous);
+            proceed.run();
+        };
+        overlay.setOnClickListener(view -> {
+            if (reviewOverlay == view) finishReview.run();
+        });
+        content.addView(overlay, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        overlay.postDelayed(finishReview, delay);
+    }
+
+    private void resolveFailure() {
+        if (isFinishing() || isDestroyed() || isStalePartyGame()) return;
+        enablePausePanel();
+        int completed = progression.getLevelNumber() - 1;
+        Integer newCup = getNewCup(gameInfo, completed, maxLevel);
+        maxLevel = Math.max(maxLevel, completed);
+        if (isOnlineGame) {
+            String id = gameInfo.getId();
+            if ("3".equals(id) || "6".equals(id) || "8".equals(id)) {
+                restartLevel(false);
+            } else {
+                startNextLevel();
             }
-        }), diagnosticDelay);
+        } else if (isWorkout || isChallenge || newCup == null) {
+            takeLife();
+        } else {
+            new TrophyDialog(this, Games.get().getTrophyImages(gameInfo).get(newCup),
+                    Games.get().getTrophyStrings().get(newCup), dialog -> takeLife())
+                    .setAchievementLevel(completed).show();
+        }
     }
 
     protected void attachBaseContext(Context newBase) {
@@ -1312,7 +1356,7 @@ public class Game1MemoryGridActivity extends AppCompatActivity implements Statis
             this.panelPause.setVisibility(4);
             new FailDialog(this, this.buyStarsClickedCountCount, new OnDialogClickListener() {
                 public void onDialogClick(Dialog dialog) {
-                    if (Game1MemoryGridActivity.this.localDataManager.getLocalUser().money < 30) {
+                    if (!localDataManager.buyContinue(gameSession, buyStarsClickedCountCount)) {
                         dialog.dismiss();
                         Game1MemoryGridActivity.this.showTimeout(false);
                         return;
@@ -1424,7 +1468,10 @@ public class Game1MemoryGridActivity extends AppCompatActivity implements Statis
 
     protected void saveGameSession() {
         if (this.isWorkout) {
-            this.localDataManager.addWorkoutResult(this.gameInfo.getId(), this.gameSession.endLevel);
+            // Leaving on the starting board must not complete a workout or grant its bonus.
+            if (gameSession.endLevel > gameSession.startLevel || videoWatchedCount > 0) {
+                localDataManager.addWorkoutResult(gameInfo.getId(), gameSession.endLevel);
+            }
         } else if (!this.isChallenge && !this.isOnlineGame) {
             this.localDataManager.addGameSession(this, this.gameSession);
         }
@@ -1548,7 +1595,10 @@ public class Game1MemoryGridActivity extends AppCompatActivity implements Statis
 
     protected void displayLevelNumber() {
         if (this.isChallenge) {
-            this.levelNumber.setText(Html.fromHtml("<b>" + String.valueOf(this.userScore) + " </b> / " + getMinPassScore() + "</b>"));
+            ChallengeScore scale = new ChallengeScore(calculateGoalScore());
+            int earned = scale.stars(userScore);
+            this.levelNumber.setText(getString(R.string.challenge_progress,
+                    userScore, scale.nextTarget(userScore), Math.min(3, earned + 1)));
         } else {
             this.levelNumber.setText(getString(R.string.level_number_format, this.progression.getLevelNumber()));
         }
@@ -1739,51 +1789,4 @@ public class Game1MemoryGridActivity extends AppCompatActivity implements Statis
         return levelScore + (level * 2);
     }
 
-    private static boolean isAdvancedStarsCount(String gameId) {
-        int obj = -1;
-        switch (gameId.hashCode()) {
-            case 1571:
-                if (gameId.equals("14")) {
-                    obj = 0;
-                    break;
-                }
-                break;
-            case 1572:
-                if (gameId.equals("15")) {
-                    obj = 1;
-                    break;
-                }
-                break;
-            case 1576:
-                if (gameId.equals("19")) {
-                    obj = 2;
-                    break;
-                }
-                break;
-        }
-        switch (obj) {
-            case 0:
-                return true;
-            case 1:
-                return true;
-            case 2:
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    protected String getMinPassScore() {
-        if (isAdvancedStarsCount(this.gameInfo.getId())) {
-            return String.valueOf((int) (((float) calculateGoalScore()) * getAdvancedPassKoef(this.challengeJsonGame.getLevel())));
-        }
-        return String.valueOf((int) (((double) calculateGoalScore()) * MIN_LEVEL_PASS_KOEF));
-    }
-
-    private static float getAdvancedPassKoef(int level) {
-        if (level < 23) {
-            return MIN_ADVANCED_LEVEL_PASS_KOEF;
-        }
-        return MIN_ADVANCED_HIGH_LEVEL_PASS_KOEF;
-    }
 }

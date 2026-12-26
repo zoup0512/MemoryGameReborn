@@ -16,7 +16,6 @@ import android.widget.Toast;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import com.cube.memorygames.api.local.model.LocalGameStats;
-import com.cube.memorygames.api.local.model.LocalUser;
 import com.cube.memorygames.model.GameInfo;
 import com.memory.brain.training.games.R;
 import java.util.ArrayList;
@@ -50,10 +49,8 @@ public class TrophiesAdapter extends Adapter<TrophiesAdapter.TrophiesViewHolder>
         this.voidColor = ContextCompat.getColor(activity, R.color.void_cup);
         this.onClickListener = new OnClickListener() {
             public void onClick(View v) {
-                LocalUser localUser = TrophiesAdapter.this.app.getLocalDataManager().getLocalUser();
                 GameInfo gameInfo = (GameInfo) v.getTag();
-                String buyGameId = "game" + (Integer.parseInt(gameInfo.getId()) + 1);
-                if (!gameInfo.hasLock() || localUser.parseUnlockedContent().contains(buyGameId) || localUser.vip || localUser.gamesUnlocked) {
+                if (TrophiesAdapter.this.app.getLocalDataManager().canPlaySprint(gameInfo)) {
                     Intent intent = new Intent(activity, StartGameActivity.class);
                     intent.putExtra(MainMenuActivity.EXTRA_GAME_INFO, gameInfo);
                     activity.startActivity(intent);

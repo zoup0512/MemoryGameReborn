@@ -78,6 +78,13 @@
         android:layout_height="1.0dip"
         android:background="@color/grid_stroke" />
 
+    <TextView
+        android:id="@+id/practice_menu"
+        style="@style/AppDialogTextButton"
+        android:layout_gravity="center_horizontal"
+        android:layout_width="wrap_content"
+        android:visibility="gone" />
+
     <FrameLayout
         android:id="@id/play_button"
         android:layout_width="fill_parent"

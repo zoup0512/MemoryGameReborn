@@ -6,7 +6,6 @@ import androidx.annotation.NonNull;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.View.OnClickListener;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.FrameLayout;
@@ -14,13 +13,16 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import butterknife.BindView;
 import butterknife.ButterKnife;
-import com.cube.memorygames.logic.GameRandom;
 import com.memory.brain.training.games.R;
 import com.wenchao.cardstack.CardStack;
 import java.util.Arrays;
 import java.util.List;
 
 public class Game20Grid extends FrameLayout implements GameGrid {
+    private static final int[] COLOR_NAMES = {
+            R.string.game20_color0, R.string.game20_color1, R.string.game20_color2,
+            R.string.game20_color3, R.string.game20_color4, R.string.game20_color5
+    };
     static final int DIRECTION_BOTTOM_LEFT = 2;
     static final int DIRECTION_BOTTOM_RIGHT = 3;
     static final int DIRECTION_TOP_LEFT = 0;
@@ -28,93 +30,77 @@ public class Game20Grid extends FrameLayout implements GameGrid {
     @BindView(R.id.container)
     CardStack cardStack;
     private CardsDataAdapter cardsDataAdapter;
+    private Game20Question answeredQuestion;
+    private boolean reviewingMistake;
     @BindView(R.id.correct)
     ImageView correct;
     private GridEventsListener gridEventsListener;
     @BindView(R.id.incorrect)
     ImageView incorrect;
 
-    public static class CardsDataAdapter extends ArrayAdapter<Game20Grid.CardsDataAdapter.Game> {
-        private List<Game> games = Arrays.asList(new Game[10000]);
+    public static class CardsDataAdapter extends ArrayAdapter<Game20Question> {
+        private final List<Game20Question> games = Arrays.asList(new Game20Question[10000]);
+        private final int[] colors;
+        private final boolean online;
 
-        static class Game {
-            boolean correctExp;
-            int figure;
-            int figureColor;
-            int worldColor;
-            int worldText;
-
-            Game() {
-            }
-        }
-
-        CardsDataAdapter(Context context, int resource) {
-            super(context, resource);
+        CardsDataAdapter(Context context, boolean online) {
+            super(context, 0);
+            this.online = online;
+            this.colors = context.getResources().getIntArray(R.array.game20_colors);
             addAll(this.games);
         }
 
-        Game getGame(int position) {
-            return (Game) this.games.get(position);
+        Game20Question getGame(int position) {
+            Game20Question question = games.get(position);
+            if (question == null) {
+                question = Game20Question.next(colors.length, online);
+                games.set(position, question);
+            }
+            return question;
+        }
+
+        void replaceTopCard(CardStack stack) {
+            int position = stack.getCurrIndex();
+            games.set(position, null);
+            getView(position, stack.getTopView(), stack);
         }
 
         public View getView(int position, View contentView, @NonNull ViewGroup parent) {
-            View gameContainer = contentView.findViewById(R.id.gameContainer);
-            TextView colorValue = (TextView) contentView.findViewById(R.id.colorValue);
-            Game16FigureView figureView = (Game16FigureView) contentView.findViewById(R.id.figureView);
-            Game game = (Game) this.games.get(position);
-            if (game == null) {
-                game = generateGame(parent.getContext());
-                this.games.set(position, game);
-            }
-            colorValue.setTextColor(game.worldColor);
-            colorValue.setText(game.worldText);
-            figureView.setElement(new Element(game.figureColor, game.figure));
+            TextView colorValue = contentView.findViewById(R.id.colorValue);
+            Game16FigureView figureView = contentView.findViewById(R.id.figureView);
+            Game20Question question = getGame(position);
+            colorValue.setTextColor(colors[question.ink]);
+            colorValue.setText(COLOR_NAMES[question.word]);
+            figureView.setElement(new Element(colors[question.shapeColor], question.shape));
             return contentView;
-        }
-
-        private Game generateGame(Context context) {
-            int[] colorValues = context.getResources().getIntArray(R.array.game20_colors);
-            int[] colorNames = new int[]{R.string.game20_color0, R.string.game20_color1, R.string.game20_color2, R.string.game20_color3, R.string.game20_color4, R.string.game20_color5};
-            int color1position = GameRandom.nextInt(colorValues.length);
-            int color2position = GameRandom.nextInt(colorValues.length);
-            boolean useFirstColor = GameRandom.nextBoolean();
-            if (color1position == color2position) {
-                useFirstColor = false;
-            }
-            int worldColor = colorValues[color1position];
-            int worldText = colorNames[color2position];
-            int figureColor = useFirstColor ? colorValues[color1position] : colorValues[color2position];
-            Game game = new Game();
-            game.worldColor = worldColor;
-            game.worldText = worldText;
-            game.figureColor = figureColor;
-            game.figure = GameRandom.nextInt(7);
-            game.correctExp = !useFirstColor;
-            return game;
         }
     }
 
     public Game20Grid(Context context) {
+        this(context, false);
+    }
+
+    public Game20Grid(Context context, boolean online) {
         super(context);
-        init();
+        init(online);
     }
 
     public Game20Grid(Context context, AttributeSet attrs) {
         super(context, attrs);
-        init();
+        init(false);
     }
 
     public Game20Grid(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-        init();
+        init(false);
     }
 
-    private void init() {
+    private void init(boolean online) {
         ButterKnife.bind((Object) this, LayoutInflater.from(getContext()).inflate(R.layout.view_game20, this, true));
         this.cardStack.setContentResource(R.layout.game20_item);
         this.cardStack.setStackMargin(getResources().getDimensionPixelSize(R.dimen.card_stack_margin));
         this.cardStack.setCanSwipe(false);
-        this.cardsDataAdapter = new CardsDataAdapter(getContext(), 0);
+        this.cardsDataAdapter = new CardsDataAdapter(getContext(), online);
         this.cardStack.setAdapter(this.cardsDataAdapter);
     }
 
@@ -137,21 +123,43 @@ public class Game20Grid extends FrameLayout implements GameGrid {
     }
 
     public void startLevel() {
+        if (reviewingMistake) {
+            cardsDataAdapter.replaceTopCard(cardStack);
+            reviewingMistake = false;
+        }
         this.correct.setBackgroundResource(R.drawable.background_game11_white);
         this.correct.setImageResource(R.drawable.ic_game12_tick);
         this.incorrect.setBackgroundResource(R.drawable.background_game11_white);
         this.incorrect.setImageResource(R.drawable.ic_game12_cancel);
     }
 
-    private void notifySuccessCellClicked(int cellClickedIndex) {
-        if (this.gridEventsListener != null) {
-            this.gridEventsListener.onSuccessCellClicked(cellClickedIndex);
-        }
+    public String showMistakeReview() {
+        reviewingMistake = true;
+        int message = answeredQuestion.matches() ? R.string.game20_review_match : R.string.game20_review_mismatch;
+        return getResources().getString(message, getResources().getString(COLOR_NAMES[answeredQuestion.word]),
+                getResources().getString(COLOR_NAMES[answeredQuestion.shapeColor]));
     }
 
-    private void notifyFailCellClicked() {
-        if (this.gridEventsListener != null) {
-            this.gridEventsListener.onFailCellClicked();
+    private void answer(View view) {
+        Game20Question question = cardsDataAdapter.getGame(cardStack.getCurrIndex());
+        // CardStack advances its index only when the discard animation ends.
+        if (question == answeredQuestion || gridEventsListener == null) {
+            return;
+        }
+        answeredQuestion = question;
+        boolean selectedMatch = view == correct;
+        if (selectedMatch == question.matches()) {
+            successHighlight((ImageView) view);
+            gridEventsListener.onSuccessCellClicked(0);
+            cardStack.discardTop(selectedMatch ? DIRECTION_TOP_RIGHT : DIRECTION_TOP_LEFT);
+            return;
+        }
+
+        failHighlight((ImageView) view);
+        gridEventsListener.onFailCellClicked();
+        if (!reviewingMistake) {
+            int direction = selectedMatch ? DIRECTION_BOTTOM_RIGHT : DIRECTION_BOTTOM_LEFT;
+            postDelayed(() -> cardStack.discardTop(direction), 400);
         }
     }
 
@@ -175,52 +183,8 @@ public class Game20Grid extends FrameLayout implements GameGrid {
     public void enableAllCells() {
         this.correct.setVisibility(0);
         this.incorrect.setVisibility(0);
-        this.correct.setOnClickListener(new OnClickListener() {
-            public void onClick(final View view) {
-                if (Game20Grid.this.cardsDataAdapter.getGame(Game20Grid.this.cardStack.getCurrIndex()).correctExp) {
-                    Game20Grid.this.successHighlight((ImageView) view);
-                    Game20Grid.this.notifySuccessCellClicked(0);
-                    Game20Grid.this.cardStack.discardTop(1);
-                    view.setEnabled(false);
-                    view.postDelayed(new Runnable() {
-                        public void run() {
-                            view.setEnabled(true);
-                        }
-                    }, 200);
-                    return;
-                }
-                Game20Grid.this.failHighlight((ImageView) view);
-                Game20Grid.this.notifyFailCellClicked();
-                view.postDelayed(new Runnable() {
-                    public void run() {
-                        Game20Grid.this.cardStack.discardTop(3);
-                    }
-                }, 400);
-            }
-        });
-        this.incorrect.setOnClickListener(new OnClickListener() {
-            public void onClick(final View view) {
-                if (Game20Grid.this.cardsDataAdapter.getGame(Game20Grid.this.cardStack.getCurrIndex()).correctExp) {
-                    Game20Grid.this.failHighlight((ImageView) view);
-                    Game20Grid.this.notifyFailCellClicked();
-                    view.postDelayed(new Runnable() {
-                        public void run() {
-                            Game20Grid.this.cardStack.discardTop(2);
-                        }
-                    }, 400);
-                    return;
-                }
-                Game20Grid.this.successHighlight((ImageView) view);
-                Game20Grid.this.notifySuccessCellClicked(0);
-                Game20Grid.this.cardStack.discardTop(0);
-                view.setEnabled(false);
-                view.postDelayed(new Runnable() {
-                    public void run() {
-                        view.setEnabled(true);
-                    }
-                }, 200);
-            }
-        });
+        this.correct.setOnClickListener(this::answer);
+        this.incorrect.setOnClickListener(this::answer);
     }
 
     public int getCurrentSuccessCellsClicked() {

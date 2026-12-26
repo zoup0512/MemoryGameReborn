@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="laser_training">激光解谜</string>
+    <string name="laser_title">激光 · 第 %1$d/%2$d 关</string>
+    <string name="laser_rules">让所有圆环同时亮起。点空格放镜子，再点旋转，第三次点击收回。</string>
+    <string name="laser_progress">镜子 %1$d/%2$d   ·   点亮 %3$d/%4$d   ·   %5$d 步</string>
+    <string name="laser_record">最优 %1$d 步   ·   个人最佳 %2$s</string>
+    <string name="laser_limit">镜子已用完，可点击已有镜子旋转或收回。</string>
+    <string name="laser_blocked">× 表示光束中断的位置</string>
+    <string name="laser_solved">成功点亮所有圆环！</string>
+    <string name="laser_perfect">完美！用最少步数点亮了所有圆环</string>
+    <string name="laser_previous">上一关</string>
+    <string name="laser_next">下一关</string>
+    <string name="laser_reset">重新开始</string>
+    <string name="laser_replay">轨迹复盘</string>
+    <string name="laser_cell">第 %1$d 行第 %2$d 列，%3$s</string>
+    <string name="laser_empty">空格</string>
+    <string name="laser_up">右上斜镜</string>
+    <string name="laser_down">右下斜镜</string>
+</resources>

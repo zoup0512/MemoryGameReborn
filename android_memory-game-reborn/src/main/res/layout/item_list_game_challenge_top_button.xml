@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout android:background="@drawable/blue_background_2" android:layout_width="fill_parent" android:layout_height="fill_parent"
   xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <LinearLayout android:orientation="horizontal" android:id="@id/contentContainer" android:background="@drawable/drawable_state_cell_empty" android:layout_width="fill_parent" android:layout_height="108.0dip" android:layout_marginLeft="16.0dip" android:layout_marginTop="16.0dip" android:layout_marginRight="16.0dip" android:layout_alignParentTop="true">
+    <TextView
+        android:id="@+id/daily_duels"
+        style="@style/AppDialogPrimaryButton"
+        android:layout_marginLeft="16dp"
+        android:layout_marginRight="16dp"
+        android:layout_marginTop="16dp"
+        android:text="@string/daily_entry" />
+    <LinearLayout android:orientation="horizontal" android:id="@id/contentContainer" android:background="@drawable/drawable_state_cell_empty" android:layout_width="fill_parent" android:layout_height="108.0dip" android:layout_marginLeft="16.0dip" android:layout_marginTop="16.0dip" android:layout_marginRight="16.0dip" android:layout_below="@id/daily_duels">
         <FrameLayout android:id="@id/prev" android:background="@color/grid_correct" android:layout_width="88.0dip" android:layout_height="fill_parent">
             <ImageView android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" app:tint="@android:color/white" android:rotation="180.0" app:srcCompat="@drawable/next" />
         </FrameLayout>

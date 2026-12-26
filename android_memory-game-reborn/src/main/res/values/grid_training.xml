@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grid_training">Grid practice</string>
+    <string name="gt_sequence">Sequence</string>
+    <string name="gt_sequence_hint">Watch four squares light up. Tap them in the same order.</string>
+    <string name="gt_batch">Two flashes</string>
+    <string name="gt_batch_hint">Remember both pairs. Tap all four squares in any order.</string>
+    <string name="gt_distractors">Ignore distractions</string>
+    <string name="gt_distractors_hint">Remember the four dots. Ignore the crosses.</string>
+    <string name="gt_timed">Timed recall</string>
+    <string name="gt_timed_hint">After the dots disappear, find all four within four seconds.</string>
+    <string name="gt_turns">Multiple turns</string>
+    <string name="gt_turns_hint">Watch the board turn two or three times. Find the new positions of the four dots.</string>
+    <string name="gt_mirror">Mirror flip</string>
+    <string name="gt_mirror_hint">The board flips horizontally or vertically. Find the four reflected dots.</string>
+    <string name="gt_predict">Predict the turn</string>
+    <string name="gt_predict_hint">Imagine the turn shown by the arrow. Tap the four landing positions.</string>
+    <string name="gt_right">↻ 90° clockwise</string>
+    <string name="gt_left">↺ 90° counterclockwise</string>
+    <string name="gt_rows">Flip top to bottom</string>
+    <string name="gt_columns">Flip left to right</string>
+    <string name="gt_watch">Memorize the dots</string>
+    <string name="gt_tap">Find the dots · %1$d/4</string>
+    <string name="gt_tap_sequence">Tap in order · %1$d/4</string>
+    <string name="gt_remaining">%1$d/4 found · %2$d s left</string>
+    <string name="gt_timeout">Time’s up · %1$d/4 found</string>
+    <string name="gt_correct">All four correct</string>
+    <string name="gt_review">%1$d/4 correct · × mistake · ○ missed</string>
+    <string name="gt_review_sequence">%1$d/4 correct · Follow the numbers in order.</string>
+    <string name="gt_cell">Row %1$d, column %2$d %3$s</string>
+    <string name="gt_retry">Try this board again</string>
+    <string name="gt_new">New board</string>
+    <string name="gt_replay">Slow replay</string>
+    <string name="gt_modes">Change exercise</string>
+    <string name="gt_close">Close</string>
+</resources>

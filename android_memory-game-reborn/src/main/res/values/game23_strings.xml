@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game23_training">Schulte drills</string>
+    <string name="game23_size">Board size</string>
+    <string name="game23_order">Tap order</string>
+    <string name="game23_help">Finish at your own pace. Each size and order has its own personal best.</string>
+    <string name="game23_target">Find %1$d</string>
+    <string name="game23_progress">%1$d of %2$d  ·  Mistakes %3$d</string>
+    <string name="game23_summary">Time %1$.2f s  ·  Mistakes %2$d\nPersonal best %3$.2f s</string>
+    <string name="game23_complete">Board complete!</string>
+    <string name="game23_new_board">New board</string>
+    <string name="game23_change">Change drill</string>
+    <string name="game23_wait">Done! Waiting for the round to end</string>
+    <string-array name="game23_sizes" translatable="false">
+        <item>3 × 3</item>
+        <item>4 × 4</item>
+        <item>5 × 5</item>
+        <item>6 × 6</item>
+        <item>7 × 7</item>
+    </string-array>
+    <string-array name="game23_orders">
+        <item>Ascending</item>
+        <item>Descending</item>
+        <item>Alternate odd ↑ and even ↓</item>
+    </string-array>
+</resources>

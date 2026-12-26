@@ -9,7 +9,7 @@
         android:layout_height="wrap_content" android:layout_marginTop="20dp"
         android:textStyle="bold" android:text="@string/dg_workout_games_title" />
     <TextView style="@style/AppDialogBody" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/dg_workout_games_body" />
+        android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/workout_plan_description" />
     <TextView style="@style/AppDialogBody" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_marginTop="16dp"
         android:textStyle="bold" android:text="@string/dg_workout_calendar_title" />

@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Game11CorrectlyActivity extends Game1MemoryGridActivity {
+    private int correctAnswer;
     private long gameTime;
     private long startedTime;
     private Handler timerHandler = new Handler();
@@ -217,27 +218,13 @@ public class Game11CorrectlyActivity extends Game1MemoryGridActivity {
             y = x1 - x2;
             str = x1 + " - " + x2 + " = ";
         }
-        boolean correct = GameRandom.nextBoolean();
-        if (!correct) {
-            if (!GameRandom.nextBoolean()) {
-                z = -z;
-            }
-            y += z;
-        }
-        game11Grid.setGameParams(str + y, correct);
+        setEquation(game11Grid, str, y, z);
     }
 
     private void levelType2(Game11Grid game11Grid, int x1, int x2, int z) {
         int y = x1 * x2;
         String str = x1 + " * " + x2 + " = ";
-        boolean correct = GameRandom.nextBoolean();
-        if (!correct) {
-            if (!GameRandom.nextBoolean()) {
-                z = -z;
-            }
-            y += z;
-        }
-        game11Grid.setGameParams(str + y, correct);
+        setEquation(game11Grid, str, y, z);
     }
 
     private void levelType3(Game11Grid game11Grid, int x1, int x2, int x3, int z) {
@@ -264,14 +251,7 @@ public class Game11CorrectlyActivity extends Game1MemoryGridActivity {
                 str = str + " - " + x3;
             }
         }
-        boolean correct = GameRandom.nextBoolean();
-        if (!correct) {
-            if (!GameRandom.nextBoolean()) {
-                z = -z;
-            }
-            y += z;
-        }
-        game11Grid.setGameParams(str + " = " + y, correct);
+        setEquation(game11Grid, str + " = ", y, z);
     }
 
     private void levelType5(Game11Grid game11Grid, int x1, int x2, int x3, int x4, int x5, int z) {
@@ -298,14 +278,7 @@ public class Game11CorrectlyActivity extends Game1MemoryGridActivity {
                 str = str + " - " + x5;
             }
         }
-        boolean correct = GameRandom.nextBoolean();
-        if (!correct) {
-            if (!GameRandom.nextBoolean()) {
-                z = -z;
-            }
-            y += z;
-        }
-        game11Grid.setGameParams(str + " = " + y, correct);
+        setEquation(game11Grid, str + " = ", y, z);
     }
 
     private void levelType6(Game11Grid game11Grid, int x1, int x2, int x3, int z) {
@@ -318,14 +291,7 @@ public class Game11CorrectlyActivity extends Game1MemoryGridActivity {
             y = (x1 * x2) - x3;
             str = x1 + " * " + x2 + " - " + x3 + " = ";
         }
-        boolean correct = GameRandom.nextBoolean();
-        if (!correct) {
-            if (!GameRandom.nextBoolean()) {
-                z = -z;
-            }
-            y += z;
-        }
-        game11Grid.setGameParams(str + y, correct);
+        setEquation(game11Grid, str, y, z);
     }
 
     private void levelType7(Game11Grid game11Grid, int x1, int x2, int x3, int x4, int z) {
@@ -338,14 +304,23 @@ public class Game11CorrectlyActivity extends Game1MemoryGridActivity {
             y = (x1 * x2) - (x3 * x4);
             str = x1 + " * " + x2 + " - " + x3 + " * " + x4 + " = ";
         }
+        setEquation(game11Grid, str, y, z);
+    }
+
+    private void setEquation(Game11Grid board, String prefix, int answer, int offset) {
+        correctAnswer = answer;
         boolean correct = GameRandom.nextBoolean();
+        int proposed = answer;
         if (!correct) {
-            if (!GameRandom.nextBoolean()) {
-                z = -z;
-            }
-            y += z;
+            proposed += GameRandom.nextBoolean() ? offset : -offset;
         }
-        game11Grid.setGameParams(str + y, correct);
+        board.setGameParams(prefix + proposed, correct);
+    }
+
+    @Override
+    protected String showMistakeReview() {
+        ((Game11Grid) grid).revealAnswer();
+        return getString(R.string.review_equation_result, correctAnswer);
     }
 
     public int randInt(int min, int max) {

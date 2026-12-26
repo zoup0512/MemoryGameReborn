@@ -38,6 +38,7 @@ import com.cube.memorygames.api.online.OnlineLobbyAdapter;
 import com.cube.memorygames.api.online.OnlineSession;
 import com.cube.memorygames.model.GameInfo;
 import com.cube.memorygames.ui.AppRater;
+import com.cube.memorygames.ui.DialogUi;
 import com.cube.memorygames.ui.GridSpaceItemDecorator;
 import com.cube.memorygames.ui.MenuAdapter;
 import com.cube.memorygames.ui.WorkoutAdapter;
@@ -101,9 +102,12 @@ public class MainMenuActivity extends AppCompatActivity implements StatisticList
     View star;
     @BindView(R.id.text_top_bar_stars_count)
     TextView starsView;
+    @BindView(R.id.coins_wallet_label)
+    TextView walletLabel;
     @BindView(R.id.top_hint)
     View topHint;
     private WorkoutAdapter workoutAdapter;
+    private GuidedIntroDialog intro;
 
     private class ChallengeCLickListener implements OnClickListener {
         private ChallengeCLickListener() {
@@ -120,10 +124,7 @@ public class MainMenuActivity extends AppCompatActivity implements StatisticList
 
         public void onClick(final View v) {
             final GameInfo gameInfo = (GameInfo) v.getTag();
-            String gameId = gameInfo.getId();
-            LocalUser localUser = MainMenuActivity.this.localDataManager.getLocalUser();
-            String buyGameId = "game" + (Integer.parseInt(gameId) + 1);
-            if (!gameInfo.hasLock() || localUser.parseUnlockedContent().contains(buyGameId) || localUser.vip || localUser.gamesUnlocked) {
+            if (localDataManager.canPlaySprint(gameInfo)) {
                 MainMenuActivity.this.launchGame(gameInfo);
             } else {
                 new UnlockDialog(MainMenuActivity.this, gameInfo, new OnClickListener() {
@@ -204,7 +205,7 @@ public class MainMenuActivity extends AppCompatActivity implements StatisticList
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         this.onlineModePage = savedInstanceState != null
-                ? savedInstanceState.getInt(STATE_ONLINE_MODE_PAGE, 0) : 0;
+                ? savedInstanceState.getInt(STATE_ONLINE_MODE_PAGE, 0) : OnlineLobbyAdapter.lastPage(this);
         AppCompatDelegate.setCompatVectorFromResourcesEnabled(true);
         this.application = MemoryApplicationModel.getInstance();
         this.localDataManager = this.application.getLocalDataManager();
@@ -239,7 +240,12 @@ public class MainMenuActivity extends AppCompatActivity implements StatisticList
         }
         updateStatistics();
         this.isSetupFinished = false;
-        suggestWorkout();
+        if (GuidedIntroDialog.shouldWelcome(this)) {
+            intro = new GuidedIntroDialog(this, null, () -> this.mBottomBar.selectTabAtPosition(1, false));
+            intro.show();
+        } else {
+            suggestWorkout();
+        }
     }
 
     private void suggestWorkout() {
@@ -393,6 +399,7 @@ public class MainMenuActivity extends AppCompatActivity implements StatisticList
     }
 
     protected void onDestroy() {
+        if (intro != null) intro.dismiss();
         if (this.onlineAdapter != null) {
             this.onlineAdapter.dispose();
         }
@@ -420,7 +427,9 @@ public class MainMenuActivity extends AppCompatActivity implements StatisticList
 
     private void updateHeaderStatistics() {
         if (!isFinishing()) {
-            this.starsView.setText(String.valueOf(this.mBottomBar.getCurrentTabPosition() == TAB_ONLINE
+            boolean online = this.mBottomBar.getCurrentTabPosition() == TAB_ONLINE;
+            this.walletLabel.setText(online ? R.string.coins_online : R.string.coins_local);
+            this.starsView.setText(String.valueOf(online
                     ? OnlineSession.get().getOnlineCoins() : this.localDataManager.getLocalUser().money));
             this.ratingView.setText(String.valueOf(round((double) this.localDataManager.getLocalUser().rating, 1)));
         }
@@ -479,17 +488,30 @@ public class MainMenuActivity extends AppCompatActivity implements StatisticList
         return ((double) Math.round(value * ((double) factor))) / ((double) factor);
     }
 
-    /** The original dialog offered coins via purchases/Facebook/ads; removed. */
     public void showMoneyDialog(boolean fromOnline) {
+        boolean online = fromOnline || mBottomBar.getCurrentTabPosition() == TAB_ONLINE;
+        int balance = online ? OnlineSession.get().getOnlineCoins() : localDataManager.getLocalUser().money;
+        String title = getString(online ? R.string.coins_online : R.string.coins_local);
+        String message = getString(online ? R.string.coins_online_info : R.string.coins_local_info);
+        GameInfo trial = online ? null : localDataManager.getDailyFreeGame();
+        androidx.appcompat.app.AlertDialog.Builder dialog = DialogUi.builder(this)
+                .setTitle(getString(R.string.coins_wallet_balance, title, balance));
+        if (trial == null) {
+            dialog.setPositiveButton(android.R.string.ok, null);
+        } else {
+            message += getString(R.string.coins_trial_info, getString(trial.getGameNameRes()));
+            dialog.setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.coins_try_free, (d, which) -> {
+                        if (localDataManager.canPlaySprint(trial)) launchGame(trial);
+                        else updateStatistics();
+                    });
+        }
+        dialog.setMessage(message).show();
     }
 
-    @OnClick({R.id.star})
+    @OnClick({R.id.star, R.id.text_top_bar_stars_count, R.id.coins_wallet_label})
     void showMoneyDialogClick() {
-        showMoneyDialog(false);
-    }
-
-    @OnClick({R.id.text_top_bar_stars_count})
-    void showMoneyDialogFromStarClick() {
+        this.coinsHint.setVisibility(View.INVISIBLE);
         showMoneyDialog(false);
     }
 

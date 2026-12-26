@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+        <TextView android:id="@+id/laser_title" style="@style/AppDialogTitle"
+            android:layout_width="0dp" android:layout_weight="1" />
+        <Button android:id="@+id/laser_exit" style="@style/AppDialogTextButton"
+            android:layout_width="wrap_content" android:text="@string/back" />
+    </LinearLayout>
+    <TextView style="@style/AppDialogBody" android:text="@string/laser_rules" />
+    <TextView android:id="@+id/laser_progress" style="@style/AppDialogBody"
+        android:layout_marginTop="12dp" android:gravity="center"
+        android:textColor="@color/dialog_text" />
+    <FrameLayout android:id="@+id/laser_board_slot" android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+    <TextView android:id="@+id/laser_status" style="@style/AppDialogBody"
+        android:accessibilityLiveRegion="polite" android:gravity="center"
+        android:textColor="@color/dialog_primary" />
+    <TextView android:id="@+id/laser_record" style="@style/AppDialogBody"
+        android:layout_marginTop="4dp" android:gravity="center" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:baselineAligned="false">
+        <Button android:id="@+id/laser_reset" style="@style/AppDialogTextButton"
+            android:layout_width="0dp" android:layout_weight="1" android:text="@string/laser_reset" />
+        <Button android:id="@+id/laser_replay" style="@style/AppDialogTextButton"
+            android:layout_width="0dp" android:layout_weight="1" android:text="@string/laser_replay" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:baselineAligned="false">
+        <Button android:id="@+id/laser_previous" style="@style/AppDialogSecondaryButton"
+            android:layout_width="0dp" android:layout_weight="1" android:text="@string/laser_previous"
+            android:layout_marginEnd="8dp" />
+        <Button android:id="@+id/laser_next" style="@style/AppDialogPrimaryButton"
+            android:layout_width="0dp" android:layout_weight="1" android:text="@string/laser_next" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="online_practice_again">同难度再练 · %1$s</string>
+    <string name="online_practice_change_tier">换难度</string>
+    <string name="online_practice_pending">正在准备练习…</string>
+    <string name="online_ranked_again">再排一场 · %1$d 金币</string>
+    <string name="online_back_to_lobby">返回大厅</string>
+    <string name="online_focus_gap">%1$s 这一轮落后 %2$d 分</string>
+    <string name="online_focus_practice">单练 · %1$s</string>
+</resources>

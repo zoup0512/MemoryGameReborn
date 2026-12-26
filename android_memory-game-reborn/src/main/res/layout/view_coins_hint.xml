@@ -40,7 +40,7 @@
             android:includeFontPadding="false"
             android:lineSpacingExtra="3dp"
             android:maxWidth="224dp"
-            android:text="@string/not_enough_coins"
+            android:text="@string/coins_help_hint"
             android:textColor="@color/dialog_text_secondary"
             android:textSize="15sp" />
     </LinearLayout>

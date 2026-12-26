@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 import android.text.TextUtils;
+import android.widget.Toast;
+import com.activeandroid.ActiveAndroid;
 import com.activeandroid.query.Delete;
 import com.activeandroid.query.Select;
 import com.cube.memorygames.Games;
@@ -11,6 +13,7 @@ import com.cube.memorygames.MemoryApplicationModel;
 import com.cube.memorygames.api.local.challenge.ChallengeDbGame;
 import com.cube.memorygames.api.local.challenge.ChallengeJsonGame;
 import com.cube.memorygames.api.local.challenge.ChallengeJsonLevel;
+import com.cube.memorygames.api.local.challenge.ChallengeScore;
 import com.cube.memorygames.api.local.model.LocalCoinsTransaction;
 import com.cube.memorygames.api.local.model.LocalGameSession;
 import com.cube.memorygames.api.local.model.LocalGameStats;
@@ -19,6 +22,7 @@ import com.cube.memorygames.api.local.model.LocalWorkoutGame;
 import com.cube.memorygames.api.local.workout.DayInfo;
 import com.cube.memorygames.api.local.workout.DbLevelInfo;
 import com.cube.memorygames.api.local.workout.LevelInfo;
+import com.cube.memorygames.api.local.workout.WorkoutHistory;
 
 import com.cube.memorygames.model.GameInfo;
 import com.google.gson.Gson;
@@ -37,11 +41,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Random;
 
 public class LocalDataManager {
     private static final String PREFIX_IS_PLAYED = "is_played_challenge_";
     private static final String PREF_LEVEL_NUMBER = "challengeLevelNumberNew";
     private static final String PREF_NEED_CHALLENGE_SYNCHRONIZATION = "needChallengeSynchronization";
+    private static final String PREF_TRIAL_DAY = "sprintTrialDay";
+    private static final String PREF_TRIAL_GAME = "sprintTrialGame";
     public static final String TYPE_BUY_GAME = "UnlockGame-";
     public static final String TYPE_BUY_LEVEL = "BuyLevel";
     public static final String TYPE_FIRST_START = "FirstStart";
@@ -65,6 +72,8 @@ public class LocalDataManager {
             this.localUser.updatedAt = new Date();
             this.localUser.save();
             addCoinsTransaction(TYPE_FIRST_START, 60);
+            PreferenceManager.getDefaultSharedPreferences(MemoryApplicationModel.getInstance())
+                    .edit().putBoolean("guided_intro_pending", true).apply();
         }
         // Debug builds flip the original unlock-all flag so every game in
         // the Sprint list is playable without the unlock purchase.
@@ -75,14 +84,13 @@ public class LocalDataManager {
         }
     }
 
-    public void addGameSession(Context context, LocalGameSession localGameSession) {
+    public synchronized void addGameSession(Context context, LocalGameSession localGameSession) {
         if (localGameSession.createdAt == null) {
             localGameSession.createdAt = new Date();
         }
         if (localGameSession.updatedAt == null) {
             localGameSession.updatedAt = new Date();
         }
-        localGameSession.save();
         LocalGameStats localGameStats = (LocalGameStats) new Select().from(LocalGameStats.class).where("game = ?", localGameSession.game).executeSingle();
         if (localGameStats == null) {
             localGameStats = new LocalGameStats();
@@ -90,6 +98,8 @@ public class LocalDataManager {
             localGameStats.avgLevel = 0.0f;
             localGameStats.maxLevel = 0;
         }
+        rewardSprint(localGameSession, localGameStats.maxLevel);
+        localGameSession.save();
         if (localGameSession.endLevel > localGameStats.maxLevel) {
             localGameStats.maxLevel = localGameSession.endLevel;
         }
@@ -129,7 +139,7 @@ public class LocalDataManager {
         addCoinsTransaction(item, amount, null);
     }
 
-    public void addCoinsTransaction(String item, int amount, String unlockedContent) {
+    public synchronized void addCoinsTransaction(String item, int amount, String unlockedContent) {
         if (!(item.equals(TYPE_GAME_EARNED) || item.equals(TYPE_BUY_LEVEL))) {
             LocalCoinsTransaction coinsTransaction = new LocalCoinsTransaction();
             coinsTransaction.item = item;
@@ -139,7 +149,7 @@ public class LocalDataManager {
             if (!TextUtils.isEmpty(unlockedContent)) {
                 this.localUser.addUnlockedContent(unlockedContent);
             }
-            coinsTransaction.save();
+            if (coinsTransaction.save() <= 0) throw new IllegalStateException("Cannot record coin transaction");
 
         }
         LocalUser localUser = this.localUser;
@@ -149,6 +159,91 @@ public class LocalDataManager {
 
     public LocalUser getLocalUser() {
         return this.localUser;
+    }
+
+    public synchronized boolean buyContinue(LocalGameSession session, int used) {
+        if (!CoinRules.canContinue(used, localUser.money)) return false;
+        int cost = CoinRules.continueCost(used);
+        addCoinsTransaction(TYPE_BUY_LEVEL, -cost);
+        session.moneyPaid += cost;
+        return true;
+    }
+
+    private void rewardSprint(LocalGameSession session, int priorBest) {
+        GameInfo game = Games.get().getGameBiId(session.game);
+        if (game == null || session.endLevel <= Math.max(priorBest, session.startLevel)) return;
+        int earned = 0;
+        if (CoinRules.firstClear(priorBest, session.startLevel, session.endLevel)
+                && grantOnce("SprintFirst-" + session.game, CoinRules.FIRST_CLEAR)) {
+            earned += CoinRules.FIRST_CLEAR;
+        }
+        List<Integer> levels = Games.get().getTrophyLevels(game);
+        for (int tier = 0; tier < levels.size(); tier++) {
+            int amount = CoinRules.trophyReward(levels, tier, priorBest, session.endLevel);
+            if (amount > 0 && grantOnce("SprintCup-" + session.game + "-" + tier, amount)) {
+                earned += amount;
+            }
+        }
+        if (earned > 0) {
+            session.moneyEarned += earned;
+            showReward(earned == CoinRules.FIRST_CLEAR ? R.string.coins_first_reward : R.string.coins_sprint_reward, earned);
+        }
+    }
+
+    private void rewardCompletedWorkout(String date) {
+        if (grantOnce("Workout-" + date, CoinRules.DAILY_WORKOUT)) {
+            showReward(R.string.coins_workout_reward, CoinRules.DAILY_WORKOUT);
+        }
+    }
+
+    private void showReward(int message, int amount) {
+        Context context = MemoryApplicationModel.getInstance();
+        Toast.makeText(context, context.getString(message, amount), Toast.LENGTH_SHORT).show();
+    }
+
+    // The ledger entry and balance must be visible together even if a game is saved twice.
+    private boolean grantOnce(String item, int amount) {
+        int balance = localUser.money;
+        String tag = localUser.syncTag;
+        ActiveAndroid.beginTransaction();
+        try {
+            if (new Select().from(LocalCoinsTransaction.class).where("item = ?", item).exists()) return false;
+            addCoinsTransaction(item, amount);
+            ActiveAndroid.setTransactionSuccessful();
+            return true;
+        } catch (RuntimeException e) {
+            localUser.money = balance;
+            localUser.syncTag = tag;
+            throw e;
+        } finally {
+            ActiveAndroid.endTransaction();
+        }
+    }
+
+    private boolean ownsGame(GameInfo game) {
+        return !game.hasLock() || localUser.vip || localUser.gamesUnlocked
+                || localUser.parseUnlockedContent().contains("game" + (Integer.parseInt(game.getId()) + 1));
+    }
+
+    public boolean canPlaySprint(GameInfo game) {
+        return ownsGame(game) || game.equals(getDailyFreeGame());
+    }
+
+    public synchronized GameInfo getDailyFreeGame() {
+        if (localUser.vip || localUser.gamesUnlocked) return null;
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(MemoryApplicationModel.getInstance());
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+        String selected = prefs.getString(PREF_TRIAL_GAME, null);
+        if (!today.equals(prefs.getString(PREF_TRIAL_DAY, null))) {
+            List<String> locked = new ArrayList<>();
+            for (GameInfo game : Games.get().getSprintGames()) {
+                if (game.getStarsToUnlock() > 0 && !ownsGame(game)) locked.add(game.getId());
+            }
+            selected = CoinRules.nextTrial(locked, selected);
+            prefs.edit().putString(PREF_TRIAL_DAY, today).putString(PREF_TRIAL_GAME, selected).apply();
+        }
+        GameInfo trial = Games.get().getGameBiId(selected);
+        return trial != null && !ownsGame(trial) ? trial : null;
     }
 
     public void setDisplayName(String displayName) {
@@ -177,184 +272,109 @@ public class LocalDataManager {
         }
     }
 
-    public void addWorkoutResult(String finishedGameId, int levelNumber) {
-        List<DbLevelInfo> gameIds;
-        Gson gson = new Gson();
-        LocalWorkoutGame localWorkoutGame = (LocalWorkoutGame) new Select().from(LocalWorkoutGame.class).where("date = ?", getCurrentDate()).executeSingle();
-        if (localWorkoutGame != null) {
-            gameIds = (List<DbLevelInfo>) gson.fromJson(localWorkoutGame.games, new TypeToken<List<DbLevelInfo>>() {
-            }.getType());
-        } else {
-            List<GameInfo> gameInfoList = new ArrayList(Games.get().getSprintGames());
-            gameInfoList.remove(Games.get().getGameBiId(Games.SMART_PROMO_GAME_ID));
-            gameInfoList.remove(Games.get().getGameBiId(Games.UNLOCK_ALL_GAMES_ID));
-            Collections.shuffle(gameInfoList);
-            gameInfoList = gameInfoList.subList(0, 4);
-            gameIds = new ArrayList();
-            for (GameInfo gameInfo : gameInfoList) {
-                gameIds.add(new DbLevelInfo(gameInfo.getId(), 0));
-            }
-            localWorkoutGame = new LocalWorkoutGame();
-            localWorkoutGame.date = getCurrentDate();
-            localWorkoutGame.games = gson.toJson(gameIds);
-            localWorkoutGame.save();
+    private final Gson workoutJson = new Gson();
+
+    private List<DbLevelInfo> workoutLevels(LocalWorkoutGame day) {
+        List<DbLevelInfo> levels = workoutJson.fromJson(day.games, new TypeToken<List<DbLevelInfo>>() {}.getType());
+        return levels == null ? Collections.emptyList() : levels;
+    }
+
+    private LocalWorkoutGame todayWorkout() {
+        String today = getCurrentDate();
+        LocalWorkoutGame day = new Select().from(LocalWorkoutGame.class).where("date = ?", today).executeSingle();
+        if (day != null) return day;
+
+        WorkoutHistory history = getWorkoutHistory();
+        for (LocalGameStats stats : getLocalGameStats().values()) {
+            history.setSprintStats(stats.game, stats.avgLevel, stats.maxLevel);
         }
-        int i = 0;
-        while (i < gameIds.size()) {
-            DbLevelInfo gameData = (DbLevelInfo) gameIds.get(i);
-            if (!gameData.getGameId().equals(finishedGameId)) {
-                i++;
-            } else if (levelNumber > gameData.getLevel()) {
-                gameData.setLevel(levelNumber);
-                localWorkoutGame.games = gson.toJson(gameIds);
-                localWorkoutGame.save();
-                return;
-            } else {
-                return;
-            }
+        day = new LocalWorkoutGame();
+        day.date = today;
+        day.games = workoutJson.toJson(history.plan(new Random()));
+        day.save();
+        return day;
+    }
+
+    public synchronized void addWorkoutResult(String finishedGameId, int levelNumber) {
+        LocalWorkoutGame day = todayWorkout();
+        List<DbLevelInfo> levels = workoutLevels(day);
+        for (DbLevelInfo level : levels) {
+            if (!finishedGameId.equals(level.getGameId()) || levelNumber <= level.getLevel()) continue;
+            level.setLevel(levelNumber);
+            day.games = workoutJson.toJson(levels);
+            day.save();
+            if (isComplete(levels)) rewardCompletedWorkout(day.date);
+            return;
         }
     }
 
-    public List<LevelInfo> getWorkoutGames() {
-        Gson gson = new Gson();
-        LocalWorkoutGame localWorkoutGame = (LocalWorkoutGame) new Select().from(LocalWorkoutGame.class).where("date = ?", getCurrentDate()).executeSingle();
-        List<DbLevelInfo> gameIds;
-        if (localWorkoutGame != null) {
-            gameIds = (List<DbLevelInfo>) gson.fromJson(localWorkoutGame.games, new TypeToken<List<DbLevelInfo>>() {
-            }.getType());
-        } else {
-            List<GameInfo> gameInfoList = new ArrayList(Games.get().getSprintGames());
-            gameInfoList.remove(Games.get().getGameBiId(Games.SMART_PROMO_GAME_ID));
-            gameInfoList.remove(Games.get().getGameBiId(Games.UNLOCK_ALL_GAMES_ID));
-            Collections.shuffle(gameInfoList);
-            gameInfoList = gameInfoList.subList(0, 4);
-            gameIds = new ArrayList();
-            for (GameInfo gameInfo : gameInfoList) {
-                gameIds.add(new DbLevelInfo(gameInfo.getId(), 0));
-            }
-            localWorkoutGame = new LocalWorkoutGame();
-            localWorkoutGame.date = getCurrentDate();
-            localWorkoutGame.games = gson.toJson(gameIds);
-            localWorkoutGame.save();
+    private boolean isComplete(List<DbLevelInfo> levels) {
+        if (levels.size() != 4) return false;
+        for (DbLevelInfo level : levels) {
+            if (!level.isFinished()) return false;
         }
-        List<LevelInfo> result = new ArrayList();
-        for (DbLevelInfo gameData : gameIds) {
-            result.add(new LevelInfo(Games.get().getGameBiId(gameData.getGameId()), gameData.getLevel()));
+        return true;
+    }
+
+    public synchronized List<LevelInfo> getWorkoutGames() {
+        LocalWorkoutGame day = todayWorkout();
+        List<DbLevelInfo> levels = workoutLevels(day);
+        List<LevelInfo> result = new ArrayList<>();
+        for (DbLevelInfo level : levels) {
+            GameInfo game = Games.get().getGameBiId(level.getGameId());
+            if (game != null) result.add(new LevelInfo(game, level.getLevel()));
         }
+        // Retry a missed award after interruption between saving the day and granting the coins.
+        if (isComplete(levels)) rewardCompletedWorkout(day.date);
         return result;
     }
 
     public List<DayInfo> getCurrentWeekGames() {
-        Gson gson = new Gson();
         GregorianCalendar calendar = new GregorianCalendar();
-        while (calendar.get(7) != 2) {
-            calendar.add(7, -1);
+        while (calendar.get(GregorianCalendar.DAY_OF_WEEK) != GregorianCalendar.MONDAY) {
+            calendar.add(GregorianCalendar.DAY_OF_MONTH, -1);
         }
-        String query = "";
-        String[] dates = new String[7];
-        List<DayInfo> result = new ArrayList();
         String[] weekdays = new DateFormatSymbols().getShortWeekdays();
-        for (int i = 0; i < dates.length; i++) {
-            query = query + "date = ?";
-            dates[i] = getFormattedDate(calendar.getTime());
-            DayInfo dayInfo = new DayInfo();
-            dayInfo.setDate(dates[i]);
-            dayInfo.setDayOfWeek(weekdays[calendar.get(7)]);
-            result.add(dayInfo);
-            calendar.add(7, 1);
-            if (i < dates.length - 1) {
-                query = query + " or ";
-            }
+        List<DayInfo> result = new ArrayList<>();
+        Map<String, DayInfo> days = new HashMap<>();
+        for (int i = 0; i < 7; i++) {
+            DayInfo day = new DayInfo();
+            day.setDate(getFormattedDate(calendar.getTime()));
+            day.setDayOfWeek(weekdays[calendar.get(GregorianCalendar.DAY_OF_WEEK)]);
+            result.add(day);
+            days.put(day.getDate(), day);
+            calendar.add(GregorianCalendar.DAY_OF_MONTH, 1);
         }
-        List<LocalWorkoutGame> localWorkoutGames = new Select().from(LocalWorkoutGame.class).where(query, (Object[]) dates).execute();
-        if (localWorkoutGames == null) {
-            localWorkoutGames = new ArrayList();
-        }
-        for (DayInfo dayInfo2 : result) {
-            for (LocalWorkoutGame localWorkoutGame : localWorkoutGames) {
-                if (dayInfo2.getDate().equals(localWorkoutGame.date)) {
-                    List<DbLevelInfo> dbLevelInfoList = (List) gson.fromJson(localWorkoutGame.games, new TypeToken<List<DbLevelInfo>>() {
-                    }.getType());
-                    if (dbLevelInfoList == null) {
-                        dbLevelInfoList = new ArrayList();
-                    }
-                    dayInfo2.setDayGames(dbLevelInfoList);
-                }
-            }
+        List<LocalWorkoutGame> rows = new Select().from(LocalWorkoutGame.class)
+                .where("date BETWEEN ? AND ?", result.get(0).getDate(), result.get(6).getDate()).execute();
+        for (LocalWorkoutGame row : rows) {
+            DayInfo day = days.get(row.date);
+            if (day != null) day.setDayGames(workoutLevels(row));
         }
         return result;
     }
 
-    public boolean isWorkoutGameGenerated() {
-        return new Select().from(LocalWorkoutGame.class).where("date = ?", getCurrentDate()).executeSingle() != null;
+    public WorkoutHistory getWorkoutHistory() {
+        WorkoutHistory history = new WorkoutHistory(new GregorianCalendar());
+        Games games = Games.get();
+        for (GameInfo game : games.getSprintGames()) {
+            List<Integer> trophies = games.getTrophyLevels(game);
+            int category = Integer.parseInt(games.getCategoryInfo(game).getId());
+            history.register(game.getId(), category, trophies.get(trophies.size() - 1));
+        }
+        List<LocalWorkoutGame> rows = new Select().from(LocalWorkoutGame.class).orderBy("date").execute();
+        for (LocalWorkoutGame row : rows) {
+            history.addDay(row.date, workoutLevels(row));
+        }
+        return history;
     }
 
     public float getWorkoutRating() {
-        Gson gson = new Gson();
-        List<LocalWorkoutGame> localWorkoutGames = new Select().from(LocalWorkoutGame.class).orderBy("date").execute();
-        if (localWorkoutGames == null) {
-            localWorkoutGames = new ArrayList();
-        }
-        Map<String, List<Integer>> totalResults = new HashMap();
-        for (LocalWorkoutGame localWorkoutGame : localWorkoutGames) {
-            List<DbLevelInfo> dbLevelInfoList = (List) gson.fromJson(localWorkoutGame.games, new TypeToken<List<DbLevelInfo>>() {
-            }.getType());
-            if (dbLevelInfoList == null) {
-                dbLevelInfoList = new ArrayList();
-            }
-            for (DbLevelInfo levelInfo : dbLevelInfoList) {
-                List<Integer> gameResults = (List) totalResults.get(levelInfo.getGameId());
-                if (gameResults == null) {
-                    gameResults = new ArrayList();
-                    totalResults.put(levelInfo.getGameId(), gameResults);
-                }
-                if (levelInfo.getLevel() > 0) {
-                    gameResults.add(Integer.valueOf(levelInfo.getLevel()));
-                }
-            }
-        }
-        float rating = 0.0f;
-        for (GameInfo gameInfo : Games.get().getSprintGames()) {
-            List<Integer> gameResults2 = (List<Integer>) totalResults.get(gameInfo.getId());
-            if (gameResults2 != null) {
-                gameResults2 = gameResults2.subList(Math.max(gameResults2.size() - 3, 0), gameResults2.size());
-                if (!gameResults2.isEmpty()) {
-                    float levelRating = 0.0f;
-                    for (Integer integer : gameResults2) {
-                        levelRating += (float) integer.intValue();
-                    }
-                    rating += 2.0f * (levelRating / ((float) gameResults2.size()));
-                }
-            }
-        }
-        return rating;
+        return getWorkoutHistory().rating();
     }
 
     public float getAverageWorkoutLevel(String gameId) {
-        Gson gson = new Gson();
-        List<LocalWorkoutGame> localWorkoutGames = new Select().from(LocalWorkoutGame.class).orderBy("date").execute();
-        if (localWorkoutGames == null) {
-            return 0.0f;
-        }
-        float total = 0.0f;
-        int count = 0;
-        for (LocalWorkoutGame localWorkoutGame : localWorkoutGames) {
-            List<DbLevelInfo> dbLevelInfoList = (List<DbLevelInfo>) gson.fromJson(localWorkoutGame.games, new TypeToken<List<DbLevelInfo>>() {
-            }.getType());
-            if (dbLevelInfoList == null) {
-                continue;
-            }
-            for (DbLevelInfo levelInfo : dbLevelInfoList) {
-                if (levelInfo.getGameId().equals(gameId) && levelInfo.getLevel() > 0) {
-                    total += (float) levelInfo.getLevel();
-                    count++;
-                }
-            }
-        }
-        if (count == 0) {
-            return 0.0f;
-        }
-        return total / ((float) count);
+        return getWorkoutHistory().averageLevel(gameId);
     }
 
     public List<ChallengeJsonGame> getChallengeGames(Context context) {
@@ -390,7 +410,7 @@ public class LocalDataManager {
                     challengeJsonGame.setLevelNumber(i + 1);
                     ChallengeDbGame dbGame = (ChallengeDbGame) map.get(Integer.valueOf(challengeJsonGame.getLevelNumber()));
                     if (dbGame != null) {
-                        int stars = getStars(dbGame.score, dbGame.goal, dbGame.gameId, challengeJsonGame.getLevel());
+                        int stars = new ChallengeScore(dbGame.goal).stars(dbGame.score);
                         challengeJsonGame.setStars(stars);
                         double rating = 1.0d + (((double) i) * 0.3d);
                         if (stars == 3) {
@@ -471,7 +491,7 @@ public class LocalDataManager {
             challengeDbGame.createdAt = new Date();
             challengeDbGame.levelNumber = levelNumber;
         } else if (challengeDbGame.goal == goal && challengeDbGame.score >= score) {
-            return getStars(score, goal, gameId, level);
+            return new ChallengeScore(goal).stars(score);
         }
         challengeDbGame.gameId = gameId;
         challengeDbGame.updatedAt = new Date();
@@ -486,7 +506,7 @@ public class LocalDataManager {
             this.localUser.rating = this.localUser.challengeRating + sprintRating;
         }
         this.localUser.save();
-        return getStars(score, goal, gameId, level);
+        return new ChallengeScore(goal).stars(score);
     }
 
     public ChallengeJsonGame getGame(Context context, int levelNumber) {
@@ -524,19 +544,6 @@ public class LocalDataManager {
             return 0.0d;
         }
         return this.totalChallengeRating.doubleValue();
-    }
-
-    private static int getStars(int score, int goal, String gameId, int level) {
-        if (score >= goal) {
-            return 3;
-        }
-        if (score >= (int) (((double) goal) * 0.75d)) {
-            return 2;
-        }
-        if (score >= (int) (((double) goal) * 0.5d)) {
-            return 1;
-        }
-        return 0;
     }
 
     private String getCurrentDate() {

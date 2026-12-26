@@ -23,6 +23,7 @@ import com.github.florent37.viewanimator.ViewAnimator;
 import com.memory.brain.training.games.R;
 import java.lang.reflect.Array;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.List;
 
 public class RectangularGrid extends GridLayout implements GameGrid {
@@ -35,6 +36,8 @@ public class RectangularGrid extends GridLayout implements GameGrid {
     private GridEventsListener gridEventsListener;
     private int height;
     private int lastAddedSuccessCellIndex = -1;
+    private final BitSet missedCells = new BitSet();
+    private final boolean online;
     private int rotatedAngle = 0;
     private int rowCount;
     private boolean showAnimation;
@@ -78,9 +81,12 @@ public class RectangularGrid extends GridLayout implements GameGrid {
         }
 
         public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+            // The reveal checks every target, so record the missed cells first.
+            missedCells.clear();
             for (int i = 0; i < RectangularGrid.this.getChildCount(); i++) {
                 ToggleButton button = (ToggleButton) RectangularGrid.this.getChildAt(i);
-                if (!(button.getTag() == null || !button.getTag().equals("Success") || button.isChecked())) {
+                if ("Success".equals(button.getTag()) && !button.isChecked()) {
+                    missedCells.set(i);
                     button.setBackgroundResource(R.drawable.drawable_state_cell_unclicked);
                 }
             }
@@ -90,13 +96,35 @@ public class RectangularGrid extends GridLayout implements GameGrid {
     }
 
     public RectangularGrid(Context context, int colCount, int rowCount, int successCells, int width, int height) {
+        this(context, colCount, rowCount, successCells, width, height, false);
+    }
+
+    public RectangularGrid(Context context, int colCount, int rowCount, int successCells,
+                           int width, int height, boolean online) {
         super(context);
+        this.online = online;
         this.colCount = colCount;
         this.rowCount = rowCount;
         this.successCells = successCells;
         this.width = width;
         this.height = height;
         this.cellTypes = 0;
+    }
+
+    public void showMistakeReview() {
+        for (int i = 0; i < getChildCount(); i++) {
+            ToggleButton cell = (ToggleButton) getChildAt(i);
+            if (missedCells.get(i)) {
+                if (VERSION.SDK_INT < 28) {
+                    cell.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+                }
+                cell.setBackgroundResource(R.drawable.memory_cell_missed);
+            } else if ("Success".equals(cell.getTag())) {
+                cell.setBackgroundResource(R.drawable.drawable_state_cell_success_last);
+            } else if (cell.isChecked()) {
+                cell.setBackgroundResource(R.drawable.drawable_state_cell_wrong);
+            }
+        }
     }
 
     public void showChallengeCells() {
@@ -219,7 +247,7 @@ public class RectangularGrid extends GridLayout implements GameGrid {
         }
         int currentSelectedDrawableIndex = 0;
         while (successCellsPlaced < this.successCells) {
-            ToggleButton winButton = (ToggleButton) getChildAt(GameRandom.nextInt(getChildCount() - 1));
+            ToggleButton winButton = (ToggleButton) getChildAt(GameRandom.nextGridIndex(getChildCount(), online));
             if (winButton.getTag() == null) {
                 winButton.setTag("Success");
                 if (!this.useDrawablesAsCells) {
@@ -230,7 +258,7 @@ public class RectangularGrid extends GridLayout implements GameGrid {
                     winButton.setBackgroundDrawable((Drawable) this.cellDrawables.get(currentSelectedDrawableIndex));
                     currentSelectedDrawableIndex++;
                 } else {
-                    winButton.setBackgroundDrawable((Drawable) this.cellDrawables.get(GameRandom.nextInt(this.cellDrawables.size() - 1)));
+                    winButton.setBackgroundDrawable(this.cellDrawables.get(GameRandom.nextGridIndex(this.cellDrawables.size(), online)));
                 }
                 winButton.setOnCheckedChangeListener(this.successCellClickListener);
                 successCellsPlaced++;
@@ -264,7 +292,7 @@ public class RectangularGrid extends GridLayout implements GameGrid {
         boolean properPlaceFound = false;
         int x = -1;
         while (!properPlaceFound) {
-            x = GameRandom.nextInt(getChildCount() - 1);
+            x = GameRandom.nextGridIndex(getChildCount(), online);
             ToggleButton winButton = (ToggleButton) getChildAt(x);
             if (winButton.getTag() == null) {
                 winButton.setTag("Success");

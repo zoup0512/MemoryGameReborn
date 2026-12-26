@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/lesson_title"
+        style="@style/AppDialogTitle"
+        android:gravity="center" />
+
+    <TextView
+        android:id="@+id/lesson_instruction"
+        style="@style/AppDialogBody"
+        android:layout_marginTop="10dp"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center" />
+
+    <FrameLayout
+        android:id="@+id/lesson_board"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="16dp" />
+
+    <LinearLayout
+        android:id="@+id/lesson_choices"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/lesson_no"
+            style="@style/AppDialogSecondaryButton"
+            android:layout_width="0dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:text="@string/lesson_different" />
+
+        <Button
+            android:id="@+id/lesson_yes"
+            style="@style/AppDialogSecondaryButton"
+            android:layout_width="0dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:text="@string/lesson_same" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/lesson_continue"
+        style="@style/AppDialogPrimaryButton" />
+
+    <Button
+        android:id="@+id/lesson_skip"
+        style="@style/AppDialogTextButton"
+        android:layout_marginTop="6dp"
+        android:text="@string/skip" />
+</LinearLayout>

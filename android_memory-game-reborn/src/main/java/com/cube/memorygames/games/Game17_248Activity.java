@@ -104,9 +104,8 @@ public class Game17_248Activity extends Game1MemoryGridActivity {
     }
 
     protected void startGame() {
-        super.startGame();
         this.totalScore = 0;
-        this.totalScoreTextView.setText(getString(R.string.score_format, this.totalScore));
+        super.startGame();
     }
 
     protected void exitFromPauseClicked() {
@@ -161,7 +160,7 @@ public class Game17_248Activity extends Game1MemoryGridActivity {
 
     protected void startLevel() {
         if (this.isChallenge) {
-            this.totalScoreTextView.setText(String.valueOf(this.userScore) + " / " + getMinPassScore());
+            displayLevelNumber();
         } else {
             this.totalScoreTextView.setText(getString(R.string.score_format, this.totalScore));
         }
@@ -228,7 +227,8 @@ public class Game17_248Activity extends Game1MemoryGridActivity {
                 public void onStop() {
                     if (Game17_248Activity.this.isChallenge) {
                         Game17_248Activity.this.totalScore = Game17_248Activity.this.totalScore + Game17_248Activity.this.currentScoreValue;
-                        Game17_248Activity.this.totalScoreTextView.setText(String.valueOf(Game17_248Activity.this.totalScore / 10));
+                        Game17_248Activity.this.userScore = (int) (Game17_248Activity.this.totalScore / 10);
+                        Game17_248Activity.this.displayLevelNumber();
                         Game17_248Activity.this.currentScoreText.setTranslationX(0.0f);
                         Game17_248Activity.this.currentScoreText.setTranslationY(0.0f);
                         Game17_248Activity.this.currentScoreText.setScaleX(DefaultRetryPolicy.DEFAULT_BACKOFF_MULT);

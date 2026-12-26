@@ -112,7 +112,7 @@ public class Game20ColorsActivity extends Game1MemoryGridActivity {
         displayLevelNumber();
         Game20Grid game20Grid = (Game20Grid) this.grid;
         if (game20Grid == null) {
-            game20Grid = new Game20Grid(this);
+            game20Grid = new Game20Grid(this, this.isOnlineGame);
         }
         game20Grid.setGridEventsListener(this);
         game20Grid.startLevel();
@@ -165,6 +165,11 @@ public class Game20ColorsActivity extends Game1MemoryGridActivity {
             startNextLevel();
         }
         SoundUtils.playSound(this, SOUND.WIN);
+    }
+
+    @Override
+    protected String showMistakeReview() {
+        return ((Game20Grid) this.grid).showMistakeReview();
     }
 
     public void onFailCellClicked() {

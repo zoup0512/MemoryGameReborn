@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="daily_rank_title">同题前 20 名 · %1$s</string>
+    <string name="daily_rank_total">总分</string>
+    <string name="daily_rank_memory">记忆</string>
+    <string name="daily_rank_schulte">舒尔特</string>
+    <string name="daily_rank_colors">颜色</string>
+    <string name="daily_rank_mine">我的首局成绩 · %1$d / %2$d</string>
+    <string name="daily_rank_unplayed">完成今日首局即可参与排名。</string>
+    <string name="daily_rank_empty">今天还没有人上榜。</string>
+    <string name="daily_rank_pending">首局已保存在本机，今天再次打开榜单可重试同步。</string>
+    <string name="daily_rank_unavailable">当前服务器暂未开放每日同题榜。</string>
+    <string name="daily_rank_invalid">请核对日期后重新进入每日同题。</string>
+    <string name="daily_rank_identity_error">请在在线页面检查账号状态后重试。</string>
+    <string name="daily_rank_busy">请先结束在线对局或退出房间。</string>
+</resources>

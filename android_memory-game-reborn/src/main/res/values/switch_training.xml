@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="switch_training">Rule switch · Survival</string>
+    <string name="switch_streak">Streak %1$d  ·  Best %2$d</string>
+    <string name="switch_goal">The rule changes after every answer. One miss ends your run.</string>
+    <string name="switch_correct">✓ Correct</string>
+    <string name="switch_nose">Swipe where the nose points</string>
+    <string name="switch_flight">Swipe with the movement</string>
+    <string name="switch_reverse_nose">Swipe opposite the nose</string>
+    <string name="switch_reverse_flight">Swipe against the movement</string>
+    <string name="switch_plane_hint">Nose %1$s  ·  Flight %2$s  ·  Swipe %3$s</string>
+    <string name="switch_left">Left</string>
+    <string name="switch_right">Right</string>
+    <string name="switch_up">Up</string>
+    <string name="switch_down">Down</string>
+    <string name="switch_word">Does the dot match the word’s meaning?</string>
+    <string name="switch_ink">Does the dot match the ink?</string>
+    <string name="switch_background">Does the dot match the background?</string>
+    <string name="switch_matches">Match</string>
+    <string name="switch_differs">Different</string>
+    <string name="switch_color_hint">%1$s and %2$s · Choose “%3$s”</string>
+</resources>

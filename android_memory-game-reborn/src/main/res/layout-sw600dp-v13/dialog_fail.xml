@@ -15,7 +15,7 @@
         android:layout_marginTop="8dp" android:textColor="@color/dialog_text_secondary" />
     <Button android:id="@id/buyImage" style="@style/AppDialogPrimaryButton"
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="20dp" android:text="@string/dg_continue_paid" />
+        android:layout_marginTop="20dp" />
     <LinearLayout android:id="@id/restartContainer" android:orientation="vertical"
         android:layout_width="match_parent" android:layout_height="wrap_content">
         <Button android:id="@id/restartImage" style="@style/AppDialogSecondaryButton"

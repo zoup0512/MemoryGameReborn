@@ -28,7 +28,8 @@ public class WorkoutGameView extends FrameLayout {
     ImageView gameImage;
     @BindView(R.id.gameName)
     TextView gameName;
-    private LevelInfo levelInfo;
+    @BindView(R.id.workout_role)
+    TextView role;
 
     public WorkoutGameView(@NonNull Context context) {
         super(context);
@@ -51,28 +52,19 @@ public class WorkoutGameView extends FrameLayout {
     }
 
 
-    public void setLevelInfo(LevelInfo levelInfo) {
-        this.levelInfo = levelInfo;
-        if (levelInfo == null) {
-            this.gameImage.setImageBitmap(null);
-            this.gameName.setText(null);
-            this.categoryColorView.setBackgroundColor(0);
-            this.finishedLayout.setVisibility(8);
-            return;
-        }
-        GameInfo gameInfo = levelInfo.getGameInfo();
-        this.gameName.setText(gameInfo.getGameNameRes());
-        this.gameImage.setImageBitmap(null);
-        Picasso.with(getContext()).load(gameInfo.getGameImageRes()).into(this.gameImage);
+    public void setLevelInfo(LevelInfo levelInfo, int roleId, boolean record) {
+        GameInfo game = levelInfo.getGameInfo();
+        gameName.setText(game.getGameNameRes());
+        Picasso.with(getContext()).load(game.getGameImageRes()).into(gameImage);
+        categoryColorView.setBackgroundColor(ContextCompat.getColor(
+                getContext(), Games.get().getCategoryInfo(game).getColorResId()));
+        finishedLayout.setVisibility(levelInfo.isFinished() ? VISIBLE : GONE);
         if (levelInfo.isFinished()) {
-            this.categoryColorView.setBackgroundColor(ContextCompat.getColor(getContext(), R.color.grid_unclicked));
-            this.gameName.setTextColor(ContextCompat.getColor(getContext(), R.color.grid_unclicked));
-            this.finishedLayout.setVisibility(0);
-            return;
+            int label = record ? R.string.workout_record_level : R.string.workout_finished_level;
+            role.setText(getResources().getString(label, levelInfo.getLevel()));
+        } else {
+            role.setText(roleId);
         }
-        this.categoryColorView.setBackgroundColor(ContextCompat.getColor(getContext(), Games.get().getCategoryInfo(gameInfo).getColorResId()));
-        this.gameName.setTextColor(-16777216);
-        this.finishedLayout.setVisibility(8);
     }
 
     public void setTypeface(Typeface typeface) {

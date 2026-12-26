@@ -1,5 +1,6 @@
 package com.cube.memorygames;
 
+import android.app.Activity;
 import android.content.Context;
 import android.graphics.BitmapFactory;
 import android.graphics.BitmapFactory.Options;
@@ -22,6 +23,7 @@ import android.widget.TextView;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import com.cube.memorygames.api.local.challenge.ChallengeJsonGame;
+import com.cube.memorygames.duels.DailyDuels;
 import com.cube.memorygames.model.CategoryInfo;
 import com.cube.memorygames.model.GameInfo;
 import com.memory.brain.training.games.R;
@@ -36,6 +38,7 @@ public class ChallengeAdapter extends Adapter<ViewHolder> {
     private List<ChallengeJsonGame> games;
     private int height;
     private OnClickListener onClickListener;
+    private final OnClickListener openDaily;
     private int totalStars = 0;
     private Typeface typefaceLight;
     private Typeface typefaceRegular;
@@ -107,7 +110,8 @@ public class ChallengeAdapter extends Adapter<ViewHolder> {
         }
     }
 
-    public ChallengeAdapter(Context context, OnClickListener onClickListener, ChallengeJsonGame lastGame) {
+    public ChallengeAdapter(Activity context, OnClickListener onClickListener, ChallengeJsonGame lastGame) {
+        this.openDaily = v -> DailyDuels.show(context);
         this.typefaceLight = Typeface.createFromAsset(context.getAssets(), "Roboto-Light.ttf");
         this.typefaceRegular = Typeface.createFromAsset(context.getAssets(), "Roboto-Regular.ttf");
         this.onClickListener = onClickListener;
@@ -161,6 +165,7 @@ public class ChallengeAdapter extends Adapter<ViewHolder> {
             return holder;
         } else if (viewType == 3) {
             holder = new ButtonTopHolder(layoutInflater.inflate(R.layout.item_list_game_challenge_top_button, parent, false));
+            holder.itemView.findViewById(R.id.daily_duels).setOnClickListener(openDaily);
             ((ButtonTopHolder) holder).levelName.setTypeface(this.typefaceRegular);
             ((ButtonTopHolder) holder).starsCount.setTypeface(this.typefaceRegular);
             return holder;
@@ -203,7 +208,8 @@ public class ChallengeAdapter extends Adapter<ViewHolder> {
             context = buttonTopHolder.itemView.getContext();
             layoutParams = buttonTopHolder.itemView.getLayoutParams();
             layoutParams.width = this.width;
-            layoutParams.height = this.height;
+            layoutParams.height = LayoutParams.WRAP_CONTENT;
+            buttonTopHolder.itemView.setPadding(0, 0, 0, context.getResources().getDimensionPixelSize(R.dimen.padding_big));
             buttonTopHolder.itemView.setLayoutParams(layoutParams);
             buttonTopHolder.levelName.setText(this.application.getLocalDataManager().getCurrentChallengeLevelName(context));
             buttonTopHolder.starsCount.setText(String.valueOf(this.totalStars + " / " + (this.games.size() * 3)));

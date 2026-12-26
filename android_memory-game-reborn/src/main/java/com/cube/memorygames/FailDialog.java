@@ -7,17 +7,17 @@ import android.widget.TextView;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnClick;
+import com.cube.memorygames.api.local.CoinRules;
 import com.cube.memorygames.ui.DialogUi;
 import com.memory.brain.training.games.R;
+import static com.cube.memorygames.api.local.CoinRules.MAX_CONTINUES;
 
 public class FailDialog extends Dialog {
-    private static final int CONTINUE_COST = 30;
-    private static final int MAX_CONTINUES = 7;
     private final int continuesUsed;
     private final OnDialogClickListener buyClickListener;
     private final OnDialogClickListener exitCLickListener;
     private final OnDialogClickListener restartClickListener;
-    @BindView(R.id.buyImage) View buyImage;
+    @BindView(R.id.buyImage) TextView buyImage;
     @BindView(R.id.buyText) TextView buyText;
     @BindView(R.id.dg_balance) TextView balance;
     @BindView(R.id.dg_continue_reason) TextView reason;
@@ -36,20 +36,22 @@ public class FailDialog extends Dialog {
         setCanceledOnTouchOutside(false);
         DialogUi.setContent(this, R.layout.dialog_fail);
         ButterKnife.bind((Dialog) this);
-        this.buyText.setText(getContext().getString(R.string.dg_continue_cost, CONTINUE_COST));
+        this.buyText.setText(R.string.coins_continue_rules);
+        this.buyImage.setText(getContext().getString(R.string.dg_continue_cost, CoinRules.continueCost(continuesUsed)));
         updateContinueState();
     }
 
     private boolean updateContinueState() {
         int money = MemoryApplicationModel.getInstance().getLocalDataManager().getLocalUser().money;
         this.balance.setText(getContext().getString(R.string.dg_balance, money));
-        boolean available = this.continuesUsed < MAX_CONTINUES && money >= CONTINUE_COST;
+        int cost = CoinRules.continueCost(this.continuesUsed);
+        boolean available = CoinRules.canContinue(this.continuesUsed, money);
         this.buyImage.setEnabled(available);
         this.buyImage.setAlpha(available ? 1.0f : 0.5f);
         if (this.continuesUsed >= MAX_CONTINUES) {
             this.reason.setText(getContext().getString(R.string.dg_continue_limit, MAX_CONTINUES));
-        } else if (money < CONTINUE_COST) {
-            this.reason.setText(getContext().getString(R.string.dg_continue_insufficient, CONTINUE_COST - money, MAX_CONTINUES - this.continuesUsed));
+        } else if (money < cost) {
+            this.reason.setText(getContext().getString(R.string.dg_continue_insufficient, cost - money, MAX_CONTINUES - this.continuesUsed));
         } else {
             this.reason.setText(getContext().getString(R.string.dg_continue_remaining, MAX_CONTINUES - this.continuesUsed, MAX_CONTINUES));
         }
@@ -83,7 +85,8 @@ public class FailDialog extends Dialog {
 
     @OnClick(R.id.buyImage)
     void buyContainerClick() {
-        if (updateContinueState() && this.buyClickListener != null) {
+        if (isShowing() && updateContinueState() && this.buyClickListener != null) {
+            this.buyImage.setEnabled(false);
             this.buyClickListener.onDialogClick(this);
         }
     }

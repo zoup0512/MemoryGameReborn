@@ -1,25 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="vertical" android:background="@android:color/white" android:padding="4.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <LinearLayout android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content">
-        <TextView android:textSize="18.0sp" android:textColor="@color/workout_games_title_color" android:padding="4.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="@string/workout_games_title" android:layout_weight="1.0" />
-        <ImageView android:id="@id/workout_info_button" android:paddingLeft="8.0dip" android:paddingRight="8.0dip" android:layout_width="wrap_content" android:layout_height="fill_parent" app:srcCompat="@drawable/info" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical" android:background="@android:color/white"
+    android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingBottom="18dp"
+    android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:orientation="horizontal" android:gravity="center_vertical"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:id="@+id/workout_progress_title" android:layout_weight="1"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:paddingStart="4dp" android:textSize="20sp"
+            android:textColor="@color/workout_games_title_color" />
+        <ImageView android:id="@id/workout_info_button"
+            android:layout_width="48dp" android:layout_height="48dp" android:padding="12dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/dg_workout_help_title" app:srcCompat="@drawable/info" />
     </LinearLayout>
-    <FrameLayout android:layout_width="fill_parent" android:layout_height="240.0dip">
-        <LinearLayout android:layout_gravity="top" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="120.0dip">
-            <com.cube.memorygames.ui.WorkoutGameView android:id="@id/game1" android:layout_width="0.0dip" android:layout_height="fill_parent" android:layout_margin="4.0dip" android:layout_weight="0.5" />
-            <com.cube.memorygames.ui.WorkoutGameView android:id="@id/game3" android:layout_width="0.0dip" android:layout_height="fill_parent" android:layout_margin="4.0dip" android:layout_weight="0.5" />
-        </LinearLayout>
-        <LinearLayout android:layout_gravity="bottom" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="120.0dip">
-            <com.cube.memorygames.ui.WorkoutGameView android:id="@id/game2" android:layout_width="0.0dip" android:layout_height="fill_parent" android:layout_margin="4.0dip" android:layout_weight="0.5" />
-            <com.cube.memorygames.ui.WorkoutGameView android:id="@id/game4" android:layout_width="0.0dip" android:layout_height="fill_parent" android:layout_margin="4.0dip" android:layout_weight="0.5" />
-        </LinearLayout>
-        <LinearLayout android:layout_gravity="center" android:orientation="horizontal" android:id="@id/generatingLayout" android:layout_width="wrap_content" android:layout_height="fill_parent">
-            <com.cube.memorygames.ui.SquareLoading android:id="@id/squareLoading" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginBottom="16.0dip" app:squareColor="@color/grid_correct" app:squareSize="16.0dip" app:squareCorner="2.0dip" app:dividerSize="4.0dip" app:xCount="3" app:yCount="3" />
-            <TextView android:textSize="16.0sp" android:textColor="@android:color/black" android:layout_gravity="center" android:id="@id/generatingText" android:paddingLeft="8.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/generating_game_list" />
-        </LinearLayout>
-    </FrameLayout>
-    <TextView android:textSize="18.0sp" android:textColor="@color/workout_games_title_color" android:id="@id/textView3" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginLeft="4.0dip" android:layout_marginTop="24.0dip" android:layout_marginRight="4.0dip" android:text="@string/workout_calendar_title" />
+    <TextView android:id="@+id/workout_progress_details" android:textSize="14sp"
+        android:textColor="#27526A" android:paddingStart="4dp" android:paddingBottom="8dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <LinearLayout android:orientation="horizontal"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.cube.memorygames.ui.WorkoutGameView android:id="@id/game1" android:layout_width="0dp"
+            android:layout_height="match_parent" android:layout_margin="4dp" android:layout_weight="1" />
+        <com.cube.memorygames.ui.WorkoutGameView android:id="@id/game2" android:layout_width="0dp"
+            android:layout_height="match_parent" android:layout_margin="4dp" android:layout_weight="1" />
+    </LinearLayout>
+    <LinearLayout android:orientation="horizontal"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.cube.memorygames.ui.WorkoutGameView android:id="@id/game3" android:layout_width="0dp"
+            android:layout_height="match_parent" android:layout_margin="4dp" android:layout_weight="1" />
+        <com.cube.memorygames.ui.WorkoutGameView android:id="@id/game4" android:layout_width="0dp"
+            android:layout_height="match_parent" android:layout_margin="4dp" android:layout_weight="1" />
+    </LinearLayout>
+    <TextView android:id="@+id/workout_week_title" android:textSize="18sp"
+        android:textColor="@color/workout_games_title_color"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingStart="4dp" android:layout_marginTop="16dp" />
     <LinearLayout android:orientation="horizontal" android:id="@id/weekResults" android:paddingTop="4.0dip" android:paddingBottom="8.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content">
         <com.cube.memorygames.ui.WorkoutWeekView android:id="@id/week1" android:layout_width="0.0dip" android:layout_height="fill_parent" android:layout_margin="4.0dip" android:layout_weight="1.0" />
         <com.cube.memorygames.ui.WorkoutWeekView android:id="@id/week2" android:layout_width="0.0dip" android:layout_height="fill_parent" android:layout_margin="4.0dip" android:layout_weight="1.0" />
@@ -37,4 +53,28 @@
     </LinearLayout>
     <com.cube.memorygames.WorkoutProgressView android:id="@id/workoutProgressView" android:layout_width="fill_parent" android:layout_height="12.0dip" android:layout_marginLeft="4.0dip" android:layout_marginTop="4.0dip" android:layout_marginRight="4.0dip" android:layout_marginBottom="4.0dip" />
     <TextView android:textSize="12.0sp" android:textColor="@color/workout_progress_filled" android:id="@id/workout_iq_rank" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginLeft="4.0dip" android:layout_marginRight="4.0dip" />
+    <View android:layout_width="match_parent" android:layout_height="1dp"
+        android:layout_marginTop="16dp" android:background="@color/workout_progress_empty" />
+    <TextView android:text="@string/workout_report_title" android:textSize="18sp"
+        android:textColor="@color/workout_games_title_color"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingStart="4dp" android:layout_marginTop="16dp" />
+    <RadioGroup android:id="@+id/workout_periods"
+        android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <RadioButton android:id="@+id/workout_seven_days" android:layout_weight="1"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="48dp"
+            android:text="@string/workout_week_range" />
+        <RadioButton android:id="@+id/workout_thirty_days" android:layout_weight="1"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="48dp"
+            android:text="@string/workout_month_range" />
+    </RadioGroup>
+    <com.cube.memorygames.ui.WorkoutRadarView android:id="@+id/workout_radar"
+        android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <TextView android:id="@+id/workout_comparison"
+        android:padding="4dp" android:textColor="#27526A" android:textSize="14sp"
+        android:lineSpacingExtra="4dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <TextView android:padding="4dp" android:textSize="12sp"
+        android:textColor="@color/workout_games_title_color" android:text="@string/workout_report_explanation"
+        android:layout_width="match_parent" android:layout_height="wrap_content" />
 </LinearLayout>

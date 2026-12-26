@@ -174,6 +174,11 @@ public class Game15PaperPlanesActivity extends Game1MemoryGridActivity {
         SoundUtils.playSound(this, SOUND.WIN);
     }
 
+    @Override
+    protected String showMistakeReview() {
+        return ((Game15Grid) this.grid).answerHint();
+    }
+
     public void onFailCellClicked() {
         if (!this.isOnlineGame) {
             this.progressBar.setVisibility(4);

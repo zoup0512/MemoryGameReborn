@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_clockwise">顺时针旋转 %1$d°</string>
+    <string name="review_counterclockwise">逆时针旋转 %1$d°</string>
+    <string name="review_path_step">第 %1$d 步，你点了第 %2$d 个</string>
+    <string name="review_equation_result">正确结果为 %1$d</string>
+</resources>

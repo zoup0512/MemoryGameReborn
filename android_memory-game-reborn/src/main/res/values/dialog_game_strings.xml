@@ -15,7 +15,6 @@
     <string name="dg_continue_remaining">Paid retries remaining: %1$d of %2$d this game.</string>
     <string name="dg_continue_limit">All %1$d paid retries have been used this game. Restart or view your results.</string>
     <string name="dg_continue_insufficient">You need %1$d more coins. Paid retries remaining: %2$d. You can restart or view your results.</string>
-    <string name="dg_continue_paid">Retry level · 30 coins</string>
     <string name="dg_trophy_title">Trophy earned!</string>
     <string name="dg_achievement_level">Level %1$d reached</string>
     <string name="dg_trophy_continue_hint">Your achievement has been saved. Tap Continue to resume the game.</string>

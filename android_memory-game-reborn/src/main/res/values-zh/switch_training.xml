@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="switch_training">规则切换 · 无失误挑战</string>
+    <string name="switch_streak">连对 %1$d 题  ·  最佳 %2$d 题</string>
+    <string name="switch_goal">每题切换规则，答错一次即结束。</string>
+    <string name="switch_correct">✓ 答对了</string>
+    <string name="switch_nose">顺着机头朝向滑动</string>
+    <string name="switch_flight">顺着飞行方向滑动</string>
+    <string name="switch_reverse_nose">朝机头的反方向滑动</string>
+    <string name="switch_reverse_flight">朝飞行的反方向滑动</string>
+    <string name="switch_plane_hint">机头 %1$s  ·  飞行 %2$s  ·  应滑 %3$s</string>
+    <string name="switch_left">向左</string>
+    <string name="switch_right">向右</string>
+    <string name="switch_up">向上</string>
+    <string name="switch_down">向下</string>
+    <string name="switch_word">圆点颜色和文字含义一致吗？</string>
+    <string name="switch_ink">圆点颜色和字体颜色一致吗？</string>
+    <string name="switch_background">圆点颜色和背景颜色一致吗？</string>
+    <string name="switch_matches">一致</string>
+    <string name="switch_differs">不同</string>
+    <string name="switch_color_hint">圆点为%1$s，目标为%2$s，应选“%3$s”</string>
+</resources>

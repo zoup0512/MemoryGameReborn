@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="challenge_progress">%1$d / %2$d  ·  Star %3$d</string>
+    <string name="challenge_next_gap">%2$d points to star %1$d</string>
+    <string name="grid_review_count">%1$d/%2$d correct · Dotted cells were missed</string>
+    <string name="grid_review_next">Tap to continue</string>
+    <string name="grid_watch_hint">Remember %1$d cells · %2$.1f s</string>
+    <string name="grid_watch_extra">Extra time · Remember %1$d cells · %2$.1f s</string>
+    <string name="daily_entry">Daily puzzles &amp; friend codes</string>
+</resources>

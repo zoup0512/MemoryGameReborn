@@ -28,33 +28,35 @@ public class Game23RoundProgressTest {
         assertWaitingAtDeadline(game);
     }
 
-    @Test public void offlineSuccessAndFailureRetainExistingProgressionBeyond48() {
+    @Test public void offlineSuccessOn48ImmediatelySettlesOnceWithoutCreating49() {
         Harness success = new Harness();
+        success.success(false, 47);
         success.success(false, 48);
-        success.success(false, 49);
-        assertEquals(2, success.nextTargets);
+        success.success(false, 48);
+        assertEquals(1, success.nextTargets);
+        assertEquals(2, success.scoreReports);
+        assertEquals(1, success.localResults);
         assertEquals(0, success.gridDisables);
-        assertFalse(success.progress.isWaitingForDeadline());
-        Harness failure = new Harness();
-        failure.failureSkip(false, 48);
-        assertEquals(1, failure.nextTargets);
-        assertEquals(0, failure.gridDisables);
-        assertFalse(failure.progress.isWaitingForDeadline());
+        assertTrue(success.progress.isFinished());
+        success.progress.reset();
+        success.success(false, 1);
+        assertEquals(2, success.nextTargets);
     }
 
     @Test public void resetAllowsNextGameToPlayNormally() {
         Harness game = new Harness();
         game.success(true, 48);
         game.progress.reset();
-        assertFalse(game.progress.isWaitingForDeadline());
+        assertFalse(game.progress.isFinished());
         game.success(true, 1);
         assertEquals(1, game.nextTargets);
     }
 
     private static void assertWaitingAtDeadline(Harness game) {
-        assertTrue(game.progress.isWaitingForDeadline());
+        assertTrue(game.progress.isFinished());
         assertEquals(1, game.nextTargets);
         assertEquals(1, game.gridDisables);
+        assertEquals(0, game.localResults);
     }
 
     /** Executes the production progression policy used by both Activity callbacks. */
@@ -63,9 +65,10 @@ public class Game23RoundProgressTest {
         int scoreReports;
         int nextTargets;
         int gridDisables;
+        int localResults;
 
         void success(boolean online, int target) {
-            if (progress.isWaitingForDeadline()) return;
+            if (progress.isFinished()) return;
             scoreReports++;
             advance(online, target);
         }
@@ -75,7 +78,8 @@ public class Game23RoundProgressTest {
         }
 
         void advance(boolean online, int target) {
-            progress.advance(online, target, () -> nextTargets++, () -> gridDisables++);
+            progress.advance(online, target, () -> nextTargets++, () -> gridDisables++,
+                    () -> localResults++);
         }
     }
 }

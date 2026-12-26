@@ -51,6 +51,7 @@ import java.util.Locale;
  */
 public class OnlineMatchActivity extends AppCompatActivity implements OnlineSession.MatchListener {
 
+    static final String EXTRA_ACCEPTED_MATCH = "acceptedMatch";
     private static final int REQUEST_ROUND = 1001;
     private static final int REQUEST_TUTORIAL = 1002;
     /** Origin TUTORIAL_COUNT: per-game pre-round tutorials show twice. */
@@ -119,6 +120,9 @@ public class OnlineMatchActivity extends AppCompatActivity implements OnlineSess
     private TextView ratingDelta;
     private TextView ratingTotal;
     private TextView resultSubtitle;
+    private TextView practiceButton;
+    private TextView difficultyButton;
+    private MatchEnd settlement;
     private LinearLayout roundResults;
     // Bottom bar (activity_play_online.xml buttonsContainer).
     private LinearLayout bottomBar;
@@ -194,8 +198,15 @@ public class OnlineMatchActivity extends AppCompatActivity implements OnlineSess
         super.onCreate(savedInstanceState);
         diagnostic("match_create","reason",savedInstanceState==null?"create":"recreate","stack",DiagnosticLog.callerStack());
         OnlineSession.get().init(getApplicationContext());
+        String acceptedMatch = getIntent().getStringExtra(EXTRA_ACCEPTED_MATCH);
+        if (savedInstanceState == null && acceptedMatch != null
+                && !acceptedMatch.equals(OnlineSession.get().getMatchId())) {
+            finish();
+            return;
+        }
         setContentView(buildView());
         OnlineSession.get().setMatchListener(this);
+        RetainedRound retained = (RetainedRound) getLastCustomNonConfigurationInstance();
         if (OnlineSession.get().isInMatch()) {
             showMatchUi();
             if (OnlineSession.get().getLastRoundEnd() != null) {
@@ -206,6 +217,13 @@ public class OnlineMatchActivity extends AppCompatActivity implements OnlineSess
             } else if (OnlineSession.get().isPracticeMode()) {
                 restorePracticeRound();
             }
+        } else if (retained != null && retained.settlement != null) {
+            fillMyHeaderSide();
+            fillOpponentSide(OnlineSession.get().getOpponent());
+            showSettlementUi(retained.settlement);
+        } else if (savedInstanceState != null && !OnlineSession.get().hasNonPartyFlow()) {
+            // A restored, expired match must never trigger a new ranked request.
+            finish();
         } else {
             showSearchUi();
             OnlineSession.get().startMatchmaking();
@@ -218,6 +236,7 @@ public class OnlineMatchActivity extends AppCompatActivity implements OnlineSess
         RoundStart tutorial;
         GameInfo info;
         int requestCode;
+        MatchEnd settlement;
     }
 
     @Override
@@ -227,6 +246,7 @@ public class OnlineMatchActivity extends AppCompatActivity implements OnlineSess
         retained.tutorial = pendingTutorialStart;
         retained.info = pendingTutorialInfo;
         retained.requestCode = pendingTutorialRequestCode;
+        retained.settlement = settlement;
         return retained;
     }
 
@@ -792,6 +812,12 @@ public class OnlineMatchActivity extends AppCompatActivity implements OnlineSess
         resultSubtitleParams.topMargin = dp(6);
         card.addView(this.resultSubtitle, resultSubtitleParams);
 
+        this.practiceButton = OnlineUi.secondaryButton(this, R.string.online_focus_practice);
+        LinearLayout.LayoutParams practiceParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        practiceParams.topMargin = dp(12);
+        card.addView(this.practiceButton, practiceParams);
+
         this.doodleView = new ImageView(this);
         this.doodleView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         LinearLayout.LayoutParams doodleParams = new LinearLayout.LayoutParams(
@@ -902,7 +928,7 @@ public class OnlineMatchActivity extends AppCompatActivity implements OnlineSess
             int theirs = scores[i] != null ? scores[i].opp : 0;
             myTotal += mine;
             oppTotal += theirs;
-            if (plan != null && i < plan.length) {
+            if (plan != null && i < plan.length && plan[i] != null) {
                 GameInfo info = Games.get().getGameBiId(plan[i].gameId);
                 if (info != null) {
                     board.addView(resultsRow(getString(info.getGameNameRes()),
@@ -1088,8 +1114,11 @@ public class OnlineMatchActivity extends AppCompatActivity implements OnlineSess
 
         this.bottomButton = OnlineUi.primaryButton(this, R.string.cancel);
         bar.addView(this.bottomButton, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                OnlineUi.dim(this, R.dimen.online_button_height)));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        this.difficultyButton = OnlineUi.textButton(this, R.string.online_practice_change_tier);
+        this.difficultyButton.setVisibility(View.GONE);
+        bar.addView(this.difficultyButton, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return bar;
     }
 
@@ -1145,6 +1174,7 @@ public class OnlineMatchActivity extends AppCompatActivity implements OnlineSess
     }
 
     private void showSearchUi() {
+        this.difficultyButton.setVisibility(View.GONE);
         this.acceptWaiting = false;
         hideReconnectStatus();
         fillMyHeaderSide();
@@ -1167,6 +1197,9 @@ public class OnlineMatchActivity extends AppCompatActivity implements OnlineSess
     }
 
     private void showMatchUi() {
+        this.settlement = null;
+        this.difficultyButton.setVisibility(View.GONE);
+        this.bottomButton.setEnabled(true);
         this.acceptWaiting = false;
         fillMyHeaderSide();
         fillOpponentSide(OnlineSession.get().getOpponent());
@@ -1218,6 +1251,7 @@ public class OnlineMatchActivity extends AppCompatActivity implements OnlineSess
     }
 
     private void showSettlementUi(final MatchEnd end) {
+        this.settlement = end;
         this.acceptWaiting = false;
         hideReconnectStatus();
         refreshCoins();
@@ -1239,15 +1273,90 @@ public class OnlineMatchActivity extends AppCompatActivity implements OnlineSess
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         showScrollableBoard(this.card, ViewGroup.LayoutParams.MATCH_PARENT);
         this.bottomBar.setVisibility(View.VISIBLE);
-        this.bottomButton.setText(R.string.nextDuel);
         this.bottomButton.setTextColor(Color.WHITE);
         this.bottomButton.setBackgroundResource(R.drawable.online_primary_button);
-        this.bottomButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                OnlineSession.get().startMatchmaking();
-                showSearchUi();
+        this.difficultyButton.setVisibility(View.GONE);
+        showPracticeFocus(end);
+
+        OnlineSession session = OnlineSession.get();
+        if (OnlineSession.MODE_PRACTICE.equals(end.mode)) {
+            this.modeChip.setText(R.string.online_mode_practice);
+            OpponentInfo bot = session.getOpponent();
+            String tier = bot != null ? bot.tier : null;
+            if (tier == null || tier.isEmpty()) {
+                this.bottomButton.setText(R.string.online_practice_change_tier);
+                this.bottomButton.setOnClickListener(v -> chooseDifficulty());
+            } else {
+                this.bottomButton.setText(getString(R.string.online_practice_again,
+                        OnlineDialogs.tierDisplayName(this, tier)));
+                this.bottomButton.setOnClickListener(v -> repeatPractice(tier));
+                this.difficultyButton.setVisibility(View.VISIBLE);
+                this.difficultyButton.setOnClickListener(v -> chooseDifficulty());
             }
+            setPracticePending(session.isPracticePending());
+        } else if (OnlineSession.MODE_RANKED.equals(end.mode)) {
+            this.modeChip.setText(R.string.online_mode_ranked);
+            this.bottomButton.setText(getString(R.string.online_ranked_again, session.getServerEntryFee()));
+            this.bottomButton.setOnClickListener(v -> {
+                if (!OnlineDebug.freeEconomy(this) && session.getOnlineCoins() < session.getServerEntryFee()) {
+                    OnlineDialogs.showNotEnoughCoins(this);
+                    return;
+                }
+                session.startMatchmaking();
+                if (session.hasNonPartyFlow()) {
+                    this.settlement = null;
+                    showSearchUi();
+                }
+            });
+        } else {
+            this.modeChip.setText(R.string.online_mode_friend);
+            this.bottomButton.setText(R.string.online_back_to_lobby);
+            this.bottomButton.setOnClickListener(v -> finish());
+        }
+    }
+
+    private void chooseDifficulty() {
+        OnlineDialogs.showBotDifficulty(this, this::repeatPractice);
+    }
+
+    private void repeatPractice(String tier) {
+        if (OnlineSession.get().sendBotMatchRequest(tier)) {
+            setPracticePending(true);
+        } else {
+            Toast.makeText(this, R.string.online_error_connection, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void setPracticePending(boolean pending) {
+        this.practiceButton.setEnabled(!pending);
+        this.difficultyButton.setEnabled(!pending);
+        this.bottomButton.setEnabled(!pending);
+        if (pending) this.bottomButton.setText(R.string.online_practice_pending);
+    }
+
+    private void showPracticeFocus(MatchEnd end) {
+        MemoryApplicationModel app = MemoryApplicationModel.getInstance();
+        PracticeFocus focus = PracticeFocus.choose(OnlineSession.get().getRounds(), end.rounds, id -> {
+            GameInfo info = Games.get().getGameBiId(id);
+            return info != null && app.getLocalDataManager().canPlaySprint(info) ? info : null;
+        });
+        this.doodleView.setVisibility(focus == null ? View.VISIBLE : View.GONE);
+        this.practiceButton.setVisibility(focus == null ? View.GONE : View.VISIBLE);
+        if (focus == null) return;
+        String name = getString(focus.game.getGameNameRes());
+        this.resultSubtitle.setText(getString(R.string.online_focus_gap, name, focus.gap));
+        this.practiceButton.setText(getString(R.string.online_focus_practice, name));
+        this.practiceButton.setOnClickListener(v -> {
+            if (!app.getLocalDataManager().canPlaySprint(focus.game)) {
+                showSettlementUi(end);
+                return;
+            }
+            // A fresh local game must inherit neither the online seed nor a round timer.
+            Intent intent = new Intent(this, Games.get().getGameActivity(focus.game));
+            intent.putExtra(MainMenuActivity.EXTRA_GAME_INFO, focus.game);
+            app.setLastGamePlayed(focus.game.getId());
+            startActivity(intent);
+            finish();
         });
     }
 
@@ -1639,7 +1748,9 @@ public class OnlineMatchActivity extends AppCompatActivity implements OnlineSess
     public void onError(int code, String message) {
         Toast.makeText(this, message != null ? message : getString(R.string.online_error_connection),
                 Toast.LENGTH_SHORT).show();
-        if (!OnlineSession.get().isInMatch()) {
+        if (settlement != null && !OnlineSession.get().isInMatch()) {
+            showSettlementUi(settlement);
+        } else if (!OnlineSession.get().isInMatch()) {
             showSearchUi();
         }
     }

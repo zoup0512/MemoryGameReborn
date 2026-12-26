@@ -486,7 +486,7 @@ public final class OnlineDialogs {
         return OnlineUi.color(context, R.color.dialog_text_secondary);
     }
 
-    private static String tierDisplayName(Context context, String id) {
+    static String tierDisplayName(Context context, String id) {
         int label = R.string.dialog_online_tier_unknown;
         if ("BRONZE".equalsIgnoreCase(id)) label = R.string.dialog_online_tier_bronze;
         else if ("SILVER".equalsIgnoreCase(id)) label = R.string.dialog_online_tier_silver;

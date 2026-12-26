@@ -11,7 +11,9 @@ import com.cube.memorygames.logic.GameFlowState;
 import com.cube.memorygames.logic.GameFlowStateTimer;
 import com.cube.memorygames.logic.GameProgression2;
 import com.cube.memorygames.logic.GameRandom;
+import com.cube.memorygames.ui.RectangularGrid;
 import com.cube.memorygames.ui.RotationCompletedListener;
+import com.memory.brain.training.games.R;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -81,5 +83,30 @@ public class Game2RotatingGridActivity extends Game1MemoryGridActivity {
 
     protected void createProgression() {
         this.progression = new GameProgression2();
+    }
+
+    @Override
+    protected String showMistakeReview() {
+        RectangularGrid board = (RectangularGrid) grid;
+        board.setRotation(0f);
+        board.animate().rotation(currentRotateAngle)
+                .setStartDelay(180)
+                .setDuration(reviewDurationMs() - 550)
+                .setUpdateListener(animation -> {
+                    // Fit the rotating square without clipping its corners.
+                    double angle = Math.toRadians(board.getRotation());
+                    float scale = (float) (1 / (Math.abs(Math.cos(angle)) + Math.abs(Math.sin(angle))));
+                    board.setScaleX(scale);
+                    board.setScaleY(scale);
+                })
+                .withEndAction(board::showMistakeReview)
+                .start();
+        int direction = currentRotateAngle > 0 ? R.string.review_clockwise : R.string.review_counterclockwise;
+        return getString(direction, Math.abs(currentRotateAngle));
+    }
+
+    @Override
+    protected int reviewDurationMs() {
+        return 1000 + Math.abs(currentRotateAngle) * 3;
     }
 }

@@ -8,14 +8,12 @@ import androidx.viewpager.widget.PagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 import androidx.viewpager.widget.ViewPager.OnPageChangeListener;
 import androidx.appcompat.app.AppCompatActivity;
-import android.text.TextUtils;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.ImageView;
 import android.widget.TextView;
 import butterknife.BindView;
 import butterknife.ButterKnife;
-import com.cube.memorygames.api.local.LocalDataManager;
 import com.cube.memorygames.api.local.challenge.ChallengeJsonGame;
 import com.cube.memorygames.api.local.model.LocalGameSession;
 import com.cube.memorygames.api.local.model.LocalGameStats;
@@ -33,7 +31,7 @@ public class StartGameActivity extends AppCompatActivity {
     public static final String EXTRA_FORCE_TUTORIAL = "forceTutorial";
     public static final String EXTRA_WORKOUT = "isWorkout";
     PagerAdapter adapter;
-    private MemoryApplicationModel application;
+    private GuidedIntroDialog lesson;
     @BindView(R.id.btnBack)
     ImageView btnBack;
     private ChallengeJsonGame challengeJsonGame;
@@ -62,7 +60,6 @@ public class StartGameActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView((int) R.layout.activity_start_game);
         ButterKnife.bind((Activity) this);
-        this.application = MemoryApplicationModel.getInstance();
         this.isChallenge = getIntent().getBooleanExtra(EXTRA_CHALLENGE, false);
         this.isWorkout = getIntent().getBooleanExtra(EXTRA_WORKOUT, false);
         this.disablePlayButton = getIntent().getBooleanExtra(EXTRA_DISABLE_PLAY_BUTTON, false);
@@ -79,12 +76,12 @@ public class StartGameActivity extends AppCompatActivity {
             showTutorial(getIntent().getBooleanExtra(EXTRA_FORCE_TUTORIAL, false));
         } else {
             showChart();
+            PracticeMenu.attach(this, this.gameInfo);
         }
     }
 
     private void showChart() {
         boolean showGraphic;
-        boolean z = true;
         this.textBotton.setVisibility(8);
         this.viewPager.setPadding(0, 0, 0, getResources().getDimensionPixelSize(R.dimen.viewPgerPadding));
         List<LocalGameSession> localGameSessions = MemoryApplicationModel.getInstance().getLocalDataManager().getLastGames(this.gameInfo.getId());
@@ -120,10 +117,18 @@ public class StartGameActivity extends AppCompatActivity {
             });
             return;
         }
-        if (sessionCount != 0) {
-            z = false;
+        boolean interactive = GuidedIntroDialog.supports(this.gameInfo.getId());
+        showTutorial(sessionCount == 0 && !interactive);
+        if (interactive && sessionCount == 0 && !GuidedIntroDialog.hasSeen(this, this.gameInfo.getId())) {
+            lesson = new GuidedIntroDialog(this, this.gameInfo.getId(), this::startGame);
+            lesson.show();
         }
-        showTutorial(z);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (lesson != null) lesson.dismiss();
+        super.onDestroy();
     }
 
     private void showTutorial(final boolean forceTutorial) {

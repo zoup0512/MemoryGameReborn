@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coins_continue_rules">本局首次重试需 10 金币，第二次 20 金币，之后每次 30 金币。重新开局免费。</string>
+    <string name="coins_first_reward">首次通过冲刺首关 · 单机金币 +%1$d</string>
+    <string name="coins_sprint_reward">冲刺成就奖励 · 单机金币 +%1$d</string>
+    <string name="coins_workout_reward">今日训练完成 · 单机金币 +%1$d</string>
+    <string name="coins_local">单机金币</string>
+    <string name="coins_online">在线金币</string>
+    <string name="coins_wallet_balance">%1$s · %2$d</string>
+    <string name="coins_local_info">单机金币可用于永久解锁游戏和重试当前关卡。\n\n每款冲刺游戏首次通过首关可得 10 金币。首次获得水晶、铜、银、金奖杯分别奖励 20、40、60、100 金币。每天完成四项训练可得 20 金币。</string>
+    <string name="coins_online_info">在线金币用于排位赛入场，获胜可赢取金币。练习和好友对战均可免费参加。\n\n在线金币与单机金币分别结算。</string>
+    <string name="coins_help_hint">点击金币，查看获得方式和用途。</string>
+    <string name="coins_free_today">今日限免</string>
+    <string name="coins_trial_info">\n\n今日限免 · %1$s</string>
+    <string name="coins_try_free">免费试玩</string>
+</resources>

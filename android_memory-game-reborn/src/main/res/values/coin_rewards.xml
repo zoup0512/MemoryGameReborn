@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coins_continue_rules">Retries cost 10 coins for the first, 20 for the second and 30 each after that. Starting over is free.</string>
+    <string name="coins_first_reward">First Sprint clear · +%1$d offline coins</string>
+    <string name="coins_sprint_reward">Sprint milestones · +%1$d offline coins</string>
+    <string name="coins_workout_reward">Daily workout complete · +%1$d offline coins</string>
+    <string name="coins_local">Offline coins</string>
+    <string name="coins_online">Online coins</string>
+    <string name="coins_wallet_balance">%1$s · %2$d</string>
+    <string name="coins_local_info">Use offline coins for permanent unlocks and retries.\n\nClear the first level in each Sprint game to earn 10 coins. New trophies earn 20, 40, 60 or 100 coins. Finish all four daily exercises to earn 20 coins.</string>
+    <string name="coins_online_info">Use online coins to enter ranked matches and win more coins. Practice and friend matches are free.\n\nYour online and offline balances are tracked separately.</string>
+    <string name="coins_help_hint">Tap the coin to see how to earn and spend coins.</string>
+    <string name="coins_free_today">Free today</string>
+    <string name="coins_trial_info">\n\nFree today · %1$s</string>
+    <string name="coins_try_free">Play for free</string>
+</resources>

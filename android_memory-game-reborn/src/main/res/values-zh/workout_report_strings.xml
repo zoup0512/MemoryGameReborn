@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workout_today">今日训练 · %1$d/4</string>
+    <string name="workout_reward_hint">完成四项训练，获得 %1$d 枚单机金币。</string>
+    <string name="workout_done">训练完成！刷新 %1$d 项个人纪录 · 单机金币 +%2$d</string>
+    <string name="workout_warmup">热身</string>
+    <string name="workout_practice">重点练习</string>
+    <string name="workout_explore">探索</string>
+    <string name="workout_challenge">挑战纪录</string>
+    <string name="workout_record_level">新纪录 · 第 %1$d 关</string>
+    <string name="workout_finished_level">已完成 · 第 %1$d 关</string>
+    <string name="workout_week_summary">本周完成训练 · %1$d/7 天</string>
+    <string name="workout_report_title">训练报告</string>
+    <string name="workout_week_range">近 7 天</string>
+    <string name="workout_month_range">近 30 天</string>
+    <string name="workout_radar_missing">暂无记录</string>
+    <string name="workout_change">%1$s %2$+d%%</string>
+    <string name="workout_comparison_text">与前 %1$d 天相比\n%2$s</string>
+    <string name="workout_no_comparison">两个时段有相同游戏的训练记录后，就能看到与前 %1$d 天相比的变化。</string>
+    <string name="workout_report_explanation">雷达图按各游戏平均到达关卡占金杯目标的比例计算。变化趋势只比较两个时段都练过的同款游戏。</string>
+    <string name="workout_plan_description">根据近期表现安排热身、重点练习、探索和纪录挑战。每日新计划覆盖四种不同能力。</string>
+    <string-array name="workout_axes">
+        <item>@string/categoryMemory</item>
+        <item>@string/categoryAttention</item>
+        <item>@string/categorySpeed</item>
+        <item>@string/categoryProblemSolving</item>
+        <item>@string/categoryFlexibility</item>
+        <item>@string/categoryImagination</item>
+    </string-array>
+</resources>
